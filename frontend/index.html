@@ -1,0 +1,1048 @@
+<!DOCTYPE html>
+<html lang="en">
+<head>
+  <meta charset="UTF-8">
+  <meta name="viewport" content="width=device-width, initial-scale=1.0">
+  <title>Cognitive CanSat - Landing Intelligence for Pico-Satellites</title>
+  <link rel="preconnect" href="https://fonts.googleapis.com">
+  <link rel="preconnect" href="https://fonts.gstatic.com" crossorigin>
+  <link href="https://fonts.googleapis.com/css2?family=Inter:wght@300;400;500;600;700&family=JetBrains+Mono:wght@400;500;600&family=Newsreader:ital,opsz,wght@0,6..72,300;0,6..72,400;0,6..72,500;1,6..72,400&display=swap" rel="stylesheet">
+  <link rel="stylesheet" href="css/resend-theme.css">
+  <script src="https://cdnjs.cloudflare.com/ajax/libs/three.js/r128/three.min.js"></script>
+  <style>
+    /* Hero Code Card (Resend Terminal Style) */
+    .hero-code-card {
+      background: #080808;
+      border: 1px solid var(--border-subtle);
+      border-radius: 12px;
+      overflow: hidden;
+      box-shadow: 0 20px 50px rgba(0, 0, 0, 0.7);
+    }
+
+    .code-card-header {
+      background: #0d0d0d;
+      border-bottom: 1px solid var(--border-subtle);
+      padding: 0.75rem 1.25rem;
+      display: flex;
+      align-items: center;
+      justify-content: space-between;
+    }
+
+    .code-card-dots {
+      display: flex;
+      gap: 6px;
+    }
+
+    .code-dot {
+      width: 10px;
+      height: 10px;
+      border-radius: 50%;
+      background: #262626;
+    }
+
+    .code-tabs {
+      display: flex;
+      gap: 0.25rem;
+    }
+
+    .code-tab {
+      background: transparent;
+      border: none;
+      color: var(--text-muted);
+      font-family: var(--font-mono);
+      font-size: 0.75rem;
+      padding: 0.25rem 0.6rem;
+      border-radius: 4px;
+      cursor: pointer;
+      transition: all 0.2s ease;
+    }
+
+    .code-tab.active {
+      color: #ffffff;
+      background: #171717;
+    }
+
+    .code-content-block {
+      padding: 1.5rem;
+      font-family: var(--font-mono);
+      font-size: 0.8rem;
+      line-height: 1.7;
+      color: #d4d4d8;
+      overflow-x: auto;
+      white-space: pre;
+    }
+
+    .code-keyword { color: #c084fc; font-weight: 600; }
+    .code-function { color: #60a5fa; }
+    .code-string { color: #86efac; }
+    .code-comment { color: #52525b; font-style: italic; }
+    .code-number { color: #fb923c; }
+
+    .code-card-footer {
+      background: #050505;
+      border-top: 1px solid var(--border-subtle);
+      padding: 0.65rem 1.25rem;
+      display: flex;
+      align-items: center;
+      justify-content: space-between;
+      font-family: var(--font-mono);
+      font-size: 0.72rem;
+      color: var(--text-muted);
+    }
+
+    /* 3D Hardware Section Layout */
+    .hardware-section-layout {
+      display: grid;
+      grid-template-columns: 1.2fr 1fr;
+      gap: 2.5rem;
+      align-items: stretch;
+      margin-top: 2.5rem;
+    }
+
+    #cansat-3d-canvas-container {
+      width: 100%;
+      height: 520px;
+      background: radial-gradient(circle at 50% 50%, #0a0a0a 0%, #000000 90%);
+      border: 1px solid var(--border-subtle);
+      border-radius: 12px;
+      position: relative;
+      overflow: hidden;
+      cursor: grab;
+    }
+
+    #cansat-3d-canvas-container:active {
+      cursor: grabbing;
+    }
+
+    .canvas-toolbar-overlay {
+      position: absolute;
+      top: 1rem;
+      left: 1rem;
+      right: 1rem;
+      display: flex;
+      flex-wrap: wrap;
+      gap: 0.45rem;
+      z-index: 10;
+    }
+
+    .canvas-pill-btn {
+      background: rgba(15, 15, 15, 0.8);
+      backdrop-filter: blur(12px);
+      border: 1px solid var(--border-pill);
+      color: var(--text-secondary);
+      padding: 0.4rem 0.85rem;
+      border-radius: 9999px;
+      font-size: 0.75rem;
+      font-family: var(--font-mono);
+      cursor: pointer;
+      transition: all 0.2s ease;
+    }
+
+    .canvas-pill-btn:hover {
+      background: #262626;
+      color: #ffffff;
+    }
+
+    .canvas-pill-btn.active {
+      background: #ffffff;
+      color: #000000;
+      border-color: #ffffff;
+      font-weight: 600;
+    }
+
+    .subsystem-pill-grid {
+      display: grid;
+      grid-template-columns: repeat(auto-fit, minmax(130px, 1fr));
+      gap: 0.5rem;
+      margin-top: 1rem;
+    }
+
+    .subsystem-pill {
+      background: #0a0a0a;
+      border: 1px solid var(--border-subtle);
+      border-radius: 9999px;
+      padding: 0.45rem 0.85rem;
+      font-size: 0.75rem;
+      color: var(--text-secondary);
+      cursor: pointer;
+      text-align: center;
+      transition: all 0.2s ease;
+    }
+
+    .subsystem-pill:hover {
+      background: #171717;
+      border-color: rgba(255, 255, 255, 0.3);
+      color: #ffffff;
+    }
+
+    /* Timeline Scrubber */
+    .timeline-layout {
+      display: grid;
+      grid-template-columns: 1.25fr 1fr;
+      gap: 2rem;
+      align-items: center;
+      margin-top: 2.5rem;
+    }
+
+    .range-slider {
+      width: 100%;
+      height: 4px;
+      border-radius: 9999px;
+      background: #1f1f1f;
+      outline: none;
+      -webkit-appearance: none;
+      cursor: pointer;
+      margin: 1.5rem 0 1rem 0;
+    }
+
+    .range-slider::-webkit-slider-thumb {
+      -webkit-appearance: none;
+      width: 16px;
+      height: 16px;
+      border-radius: 50%;
+      background: #ffffff;
+      box-shadow: 0 0 10px rgba(255, 255, 255, 0.5);
+      cursor: pointer;
+      transition: transform 0.15s ease;
+    }
+
+    .range-slider::-webkit-slider-thumb:hover {
+      transform: scale(1.25);
+    }
+
+    .phase-btn-grid {
+      display: grid;
+      grid-template-columns: repeat(3, 1fr);
+      gap: 0.5rem;
+      margin-top: 1rem;
+    }
+
+    .phase-btn {
+      background: #0d0d0d;
+      border: 1px solid var(--border-subtle);
+      border-radius: 8px;
+      padding: 0.5rem;
+      font-size: 0.75rem;
+      font-family: var(--font-mono);
+      color: var(--text-secondary);
+      cursor: pointer;
+      transition: all 0.2s ease;
+    }
+
+    .phase-btn:hover {
+      background: #171717;
+      color: #ffffff;
+      border-color: rgba(255, 255, 255, 0.2);
+    }
+
+    .phase-btn.active {
+      background: #1a1a1a;
+      border-color: #ffffff;
+      color: #ffffff;
+      font-weight: 600;
+    }
+
+    #scrubber-camera-canvas {
+      width: 100%;
+      height: 250px;
+      border-radius: 8px;
+      background: #000000;
+      border: 1px solid var(--border-subtle);
+    }
+
+    /* Dual Tier Architecture Table */
+    .tier-grid {
+      display: grid;
+      grid-template-columns: 1fr 1fr;
+      gap: 2rem;
+      margin-top: 2rem;
+    }
+
+    .mass-budget-table {
+      width: 100%;
+      border-collapse: collapse;
+      margin-top: 1.5rem;
+      font-size: 0.85rem;
+    }
+
+    .mass-budget-table th,
+    .mass-budget-table td {
+      padding: 0.65rem 0.85rem;
+      border-bottom: 1px solid var(--border-subtle);
+      text-align: left;
+    }
+
+    .mass-budget-table th {
+      font-family: var(--font-mono);
+      font-size: 0.72rem;
+      color: var(--text-muted);
+      text-transform: uppercase;
+      letter-spacing: 0.05em;
+    }
+
+    .mass-budget-table td:last-child {
+      text-align: right;
+      font-family: var(--font-mono);
+    }
+
+    @media (max-width: 960px) {
+      .hardware-section-layout,
+      .timeline-layout,
+      .tier-grid {
+        grid-template-columns: 1fr;
+      }
+      #cansat-3d-canvas-container {
+        height: 380px;
+      }
+    }
+
+    @media (max-width: 640px) {
+      #cansat-3d-canvas-container {
+        height: 330px;
+      }
+      .canvas-pill-btn {
+        padding: 0.3rem 0.65rem;
+        font-size: 0.68rem;
+      }
+      .phase-btn-grid {
+        grid-template-columns: repeat(2, 1fr);
+      }
+      #scrubber-camera-canvas {
+        height: 200px;
+      }
+      .mass-budget-table {
+        font-size: 0.78rem;
+      }
+      .mass-budget-table th,
+      .mass-budget-table td {
+        padding: 0.5rem 0.5rem;
+      }
+    }
+  </style>
+</head>
+<body>
+
+  <!-- ============================================================== -->
+  <!-- RESEND DARK AEROSPACE STICKY NAVIGATION BAR                     -->
+  <!-- ============================================================== -->
+  <nav class="resend-navbar">
+    <a href="index.html" class="nav-brand">
+      <div class="brand-icon">
+        <svg viewBox="0 0 24 24"><path d="M12 2L2 7l10 5 10-5-10-5zM2 17l10 5 10-5M2 12l10 5 10-5"/></svg>
+      </div>
+      <span>Cognitive CanSat</span>
+    </a>
+    <ul class="nav-links">
+      <li><a href="index.html" class="nav-link active">Overview</a></li>
+      <li><a href="tinyml.html" class="nav-link">TinyML Deep Dive</a></li>
+      <li><a href="dashboard.html" class="nav-link">Mission Control</a></li>
+      <li><a href="models.html" class="nav-link">ML Models</a></li>
+      <li><a href="analysis.html" class="nav-link">Flight Analysis</a></li>
+      <li><a href="results.html" class="nav-link">Research &amp; Results</a></li>
+      <li><a href="pitch.html" class="nav-link">Pitch Deck</a></li>
+    </ul>
+    <div class="nav-actions">
+      <div class="system-status-badge">
+        <span class="status-dot"></span>
+        <span>Flight System 2.0</span>
+      </div>
+    </div>
+  </nav>
+
+  <div class="content-container">
+
+    <!-- ============================================================== -->
+    <!-- RESEND 2-COLUMN SPLIT HERO (Text Left, Code/Terminal Right)    -->
+    <!-- ============================================================== -->
+    <header class="resend-hero-split">
+      <!-- Left Column: Typography & CTAs -->
+      <div class="hero-left">
+        <a href="tinyml.html" class="hero-pill-badge">
+          <span>Powered by TinyLandingNet &bull; View TinyML Operations &rarr;</span>
+          <span style="color: #ffffff;">&rsaquo;</span>
+        </a>
+
+        <h1 class="hero-serif-title">
+          Landing intelligence for pico-satellites
+        </h1>
+
+        <p class="hero-subtitle">
+          The best way to assess landing terrain and identify hazards in real-time. Edge hazard detection and landing safety scoring powered by ultra-low-power TinyML.
+        </p>
+
+        <div class="hero-cta-group">
+          <a href="#hardware-3d-section" class="btn-resend-pill">Inspect hardware</a>
+          <a href="pitch.html" class="btn-resend-pill" style="background: rgba(16, 185, 129, 0.14); color: #34d399; border-color: rgba(16, 185, 129, 0.4);">Pitch Deck</a>
+          <a href="tinyml.html" class="btn-resend-link">Launch simulator &rsaquo;</a>
+        </div>
+
+        <div style="display: flex; flex-wrap: wrap; align-items: center; gap: 0.75rem 1.5rem; margin-top: 3.5rem; padding-top: 1.25rem; border-top: 1px solid var(--border-subtle); font-family: var(--font-mono); font-size: 0.8rem; color: var(--text-muted);">
+          <div><strong style="color: #ffffff; font-weight: 600;">38 ms</strong> Latency per inference cycle</div>
+          <span style="color: var(--border-subtle); user-select: none;">&middot;</span>
+          <div><strong style="color: #ffffff; font-weight: 600;">142 KB</strong> Internal SRAM footprint</div>
+          <span style="color: var(--border-subtle); user-select: none;">&middot;</span>
+          <div><strong style="color: #ffffff; font-weight: 600;">350 g</strong> Maximum competition mass compliance</div>
+        </div>
+      </div>
+
+      <!-- Right Column: Resend-Style Code & Firmware Terminal -->
+      <div class="hero-code-card">
+        <div class="code-card-header">
+          <div class="code-card-dots">
+            <div class="code-dot"></div>
+            <div class="code-dot"></div>
+            <div class="code-dot"></div>
+          </div>
+          <div class="code-tabs">
+            <button type="button" class="code-tab active" id="tab-cpp">inference.cpp</button>
+            <button type="button" class="code-tab" id="tab-json">hazard_grid.json</button>
+            <button type="button" class="code-tab" id="tab-csv">telemetry.csv</button>
+          </div>
+        </div>
+
+        <div class="code-content-block" id="code-display"><span class="code-comment">// Edge TinyLandingNet Real-Time Forward Pass (ESP32-CAM)</span>
+<span class="code-keyword">#include</span> <span class="code-string">"model_data.h"</span>
+<span class="code-keyword">#include</span> <span class="code-string">"esp_camera.h"</span>
+
+<span class="code-keyword">void</span> <span class="code-function">on_descent_frame</span>(camera_fb_t *fb) {
+  <span class="code-comment">// 1. Camera captures at QVGA; crop &amp; resize frame to 64x64 for model input</span>
+  tensor_t input = <span class="code-function">preprocess_optical_frame</span>(fb->buf, <span class="code-number">64</span>, <span class="code-number">64</span>);
+
+  <span class="code-comment">// 2. Execute INT8 quantized CNN (~16.3ms estimated edge latency)</span>
+  hazard_grid_t grid = TinyLandingNet::<span class="code-function">infer</span>(input);
+
+  <span class="code-comment">// 3. Center Nadir Sector [1,1] Hazard Verification</span>
+  <span class="code-keyword">if</span> (grid.sectors[<span class="code-number">1</span>][<span class="code-number">1</span>].hazard_score > <span class="code-number">0.65f</span>) {
+    Vector2D evade = <span class="code-function">compute_evasion_vector</span>(grid);
+    <span class="code-function">telemetry_downlink</span>(evade.angle, grid.slai_score);
+    <span class="code-comment">// Downlink optimal evasion advisory vector to ground station</span>
+  }
+}</div>
+
+        <div class="code-card-footer">
+          <div><span style="color: var(--accent-green);">&bull;</span> MODEL: INT8 QUANTIZED</div>
+          <div>RAM: 142 KB / 520 KB</div>
+          <div>INFERENCE: 38 ms</div>
+        </div>
+      </div>
+    </header>
+
+    <!-- ============================================================== -->
+    <!-- SECTION 1: INTRODUCTION TO CANSAT & PROJECT CONTEXT            -->
+    <!-- ============================================================== -->
+    <section style="margin-top: 7rem;">
+      <div class="section-header">
+        <div class="section-tag">MISSION CONTEXT &amp; FUNDAMENTALS</div>
+        <h2 class="section-title">What is a CanSat &amp; Why This Project Exists</h2>
+        <p class="section-desc">
+          A CanSat is a simulation of a real artificial satellite, integrated within the strict volume and shape of a standard soft-drink can (66mm diameter, 115mm height). Deployed via drones, sounding balloons, or drop mechanisms, they test core space systems, atmospheric data collection, and recovery procedures.
+        </p>
+      </div>
+
+      <div style="display: grid; grid-template-columns: repeat(auto-fit, minmax(320px, 1fr)); gap: 1.5rem;">
+        <!-- Card 1: The Core Engineering Challenge -->
+        <div class="resend-card" style="border-color: rgba(239, 68, 68, 0.25);">
+          <div class="card-badge" style="color: var(--accent-red); width: fit-content; margin-bottom: 0.75rem;">The Core Vulnerability</div>
+          <h3 class="card-title" style="margin-bottom: 0.75rem;">The Core Engineering Challenge</h3>
+          <p style="color: var(--text-secondary); font-size: 0.9rem; line-height: 1.6;">
+            Traditional CanSats act like falling stones under a parachute—drifting completely blind into water bodies, power lines, or urban structures, resulting in total vehicle loss.
+          </p>
+        </div>
+
+        <!-- Card 2: The Cognitive CanSat Solution -->
+        <div class="resend-card" style="border-color: rgba(34, 197, 94, 0.25);">
+          <div class="card-badge" style="color: var(--accent-green); width: fit-content; margin-bottom: 0.75rem;">Our Innovation</div>
+          <h3 class="card-title" style="margin-bottom: 0.75rem;">The Cognitive CanSat Solution</h3>
+          <p style="color: var(--text-secondary); font-size: 0.9rem; line-height: 1.6;">
+            Equipping the probe with an independent vision processor allows it to analyze terrain directly beneath it and evaluate safe landing zones in real-time before touchdown.
+          </p>
+        </div>
+      </div>
+    </section>
+
+    <!-- ============================================================== -->
+    <!-- SECTION 2: REAL-WORLD APPLICATIONS (BROADER IMPACT)             -->
+    <!-- ============================================================== -->
+    <section style="margin-top: 7rem;">
+      <div class="section-header">
+        <div class="section-tag">REAL-WORLD IMPACT</div>
+        <h2 class="section-title">Beyond the Soda Can: Where This Technology Matters</h2>
+        <p class="section-desc">
+          Autonomous edge perception developed for pico-satellites directly scales to mission-critical aerospace, planetary science, and terrestrial disaster robotics where communication latency prevents remote human control.
+        </p>
+      </div>
+
+      <div style="display: grid; grid-template-columns: repeat(auto-fit, minmax(300px, 1fr)); gap: 1.5rem;">
+        <!-- Card 1: Emergency Disaster Mapping -->
+        <div class="resend-card">
+          <div class="card-badge" style="color: var(--accent-amber); width: fit-content; margin-bottom: 0.75rem;">Disaster Response</div>
+          <h3 class="card-title" style="margin-bottom: 0.75rem;">Emergency Disaster Mapping</h3>
+          <p style="color: var(--text-secondary); font-size: 0.9rem; line-height: 1.6;">
+            Rapid drop-deployment of micro-probes into active disaster zones (wildfires, structural collapses, chemical spills) to map safe landing paths and locate survivors without risking human lives.
+          </p>
+        </div>
+
+        <!-- Card 2: Planetary Exploration Probes -->
+        <div class="resend-card">
+          <div class="card-badge" style="color: var(--accent-cyan); width: fit-content; margin-bottom: 0.75rem;">Deep Space Missions</div>
+          <h3 class="card-title" style="margin-bottom: 0.75rem;">Planetary Exploration Probes</h3>
+          <p style="color: var(--text-secondary); font-size: 0.9rem; line-height: 1.6;">
+            Autonomous landing hazard avoidance for atmospheric entry vehicles on Mars, Titan, or Venus, where round-trip communication delays make real-time remote piloting impossible.
+          </p>
+        </div>
+
+        <!-- Card 3: Precision Environmental Dropsondes -->
+        <div class="resend-card">
+          <div class="card-badge" style="color: var(--accent-green); width: fit-content; margin-bottom: 0.75rem;">Ecological Sounding</div>
+          <h3 class="card-title" style="margin-bottom: 0.75rem;">Precision Environmental Dropsondes</h3>
+          <p style="color: var(--text-secondary); font-size: 0.9rem; line-height: 1.6;">
+            Targeted sensor deployment into dense forest canopies, arctic tundras, or rugged mountain ranges for localized ecological data gathering.
+          </p>
+        </div>
+      </div>
+    </section>
+
+    <!-- ============================================================== -->
+    <!-- SECTION 3: THE PROBLEM - BLIND LANDING & TELEMETRY BOTTLENECK  -->
+    <!-- ============================================================== -->
+    <section style="margin-top: 7rem;">
+      <div class="section-header">
+        <div class="section-tag">THE PROBLEM STATEMENT</div>
+        <h2 class="section-title">The Blind Landing Hazard &amp; Telemetry Bottleneck</h2>
+        <p class="section-desc">
+          Breaks down why conventional atmospheric descent systems fail under competition and real-world conditions.
+        </p>
+      </div>
+
+      <div style="display: grid; grid-template-columns: repeat(auto-fit, minmax(300px, 1fr)); gap: 1.5rem;">
+        <!-- Card 01: A Satellite in a Soda Can -->
+        <div class="resend-card">
+          <div class="card-badge" style="width: fit-content; margin-bottom: 0.75rem;">Card 01 // Form Factor</div>
+          <h3 class="card-title" style="margin-bottom: 0.75rem;">A Satellite in a Soda Can</h3>
+          <p style="color: var(--text-secondary); font-size: 0.9rem; line-height: 1.6;">
+            Strict physical constraints (66mm &times; 115mm volume, max 350g mass) mandated by aerospace competitions worldwide mimic real satellite payload limits.
+          </p>
+        </div>
+
+        <!-- Card 02: Blind Ballistic Drift -->
+        <div class="resend-card" style="border-color: rgba(239, 68, 68, 0.25);">
+          <div class="card-badge" style="color: var(--accent-red); width: fit-content; margin-bottom: 0.75rem;">Card 02 // The Hazard</div>
+          <h3 class="card-title" style="margin-bottom: 0.75rem;">Blind Ballistic Drift</h3>
+          <p style="color: var(--text-secondary); font-size: 0.9rem; line-height: 1.6;">
+            Under passive parachutes, conventional CanSats drift with crosswinds without terrain awareness, risking impact with hazardous structures or bodies of water.
+          </p>
+        </div>
+
+        <!-- Card 03: The RF Bandwidth Choke -->
+        <div class="resend-card" style="border-color: rgba(245, 158, 11, 0.25);">
+          <div class="card-badge" style="color: var(--accent-amber); width: fit-content; margin-bottom: 0.75rem;">Card 03 // RF Bottleneck</div>
+          <h3 class="card-title" style="margin-bottom: 0.75rem;">The RF Bandwidth Choke</h3>
+          <p style="color: var(--text-secondary); font-size: 0.9rem; line-height: 1.6;">
+            Transmitting raw video over amateur radio frequencies (LoRa/RF) is physically impossible. A single 480p frame (~15 KB) creates massive packet congestion, introducing 1.8 to 2.5 seconds of network latency.
+          </p>
+        </div>
+      </div>
+
+      <!-- Solution Banner -->
+      <div class="resend-card" style="margin-top: 2rem; background: #070707; border-color: rgba(255, 255, 255, 0.15);">
+        <div style="display: flex; align-items: center; justify-content: space-between; flex-wrap: wrap; gap: 1.5rem;">
+          <div style="max-width: 780px;">
+            <div class="card-badge" style="color: var(--accent-green); margin-bottom: 0.5rem; display: inline-block;">Reflex Edge Architecture</div>
+            <h3 style="font-size: 1.3rem; font-weight: 600; color: #ffffff; margin-bottom: 0.5rem;">
+              Onboard Reflex Intelligence: Think in the Air, Don't Stream
+            </h3>
+            <p style="color: var(--text-secondary); font-size: 0.9rem; line-height: 1.6;">
+              By deploying an INT8 quantized convolutional neural network (<code>TinyLandingNet</code>) directly into the ESP32-CAM's internal 520 KB SRAM, the CanSat processes frames in <strong>38 milliseconds</strong>. It classifies ground hazards and calculates landing safety advisories in real-time without depending on ground radio links.
+            </p>
+          </div>
+          <a href="tinyml.html" class="btn-resend-pill" style="white-space: nowrap;">Explore TinyML</a>
+        </div>
+      </div>
+    </section>
+
+    <!-- ============================================================== -->
+    <!-- SECTION 4: ONBOARD SOFTWARE & SYSTEM ARCHITECTURE              -->
+    <!-- ============================================================== -->
+    <section style="margin-top: 7rem;">
+      <div class="section-header">
+        <div class="section-tag">SOFTWARE &amp; EDGE ARCHITECTURE</div>
+        <h2 class="section-title">Onboard Software &amp; Perception Architecture</h2>
+        <p class="section-desc">
+          A real-time, deterministic embedded pipeline executing on the ESP32-CAM. FreeRTOS partitions optical capture and neural inference onto Core 0, while Core 1 calculates spatial hazard gradients, evaluates the flight state machine, and dispatches telemetry packets with hazard advisory vectors.
+        </p>
+      </div>
+
+      <div style="display: grid; grid-template-columns: repeat(auto-fit, minmax(260px, 1fr)); gap: 1.5rem;">
+        <!-- Card 1: Perception Engine -->
+        <div class="resend-card">
+          <div class="card-badge" style="color: var(--accent-cyan); width: fit-content; margin-bottom: 0.75rem;">Core 0 // Perception</div>
+          <h3 class="card-title" style="margin-bottom: 0.75rem;">DMA Frame Ingestion</h3>
+          <p style="color: var(--text-secondary); font-size: 0.88rem; line-height: 1.6;">
+            Direct Memory Access (DMA) pulls raw grayscale frames from the OV3660 camera sensor via the DVP parallel bus. Frames are downsampled in-place into a normalized 64&times;64 tensor directly inside internal SRAM, avoiding external PSRAM bus latency.
+          </p>
+          <div style="margin-top: 1rem; padding-top: 0.75rem; border-top: 1px solid var(--border-subtle); font-family: var(--font-mono); font-size: 0.75rem; color: var(--text-muted);">
+            Rate: 10 FPS &middot; Buffer: 3.07 KB
+          </div>
+        </div>
+
+        <!-- Card 2: Neural Inference Engine -->
+        <div class="resend-card">
+          <div class="card-badge" style="color: var(--accent-purple); width: fit-content; margin-bottom: 0.75rem;">Core 0 // Inference</div>
+          <h3 class="card-title" style="margin-bottom: 0.75rem;">INT8 Quantized Forward Pass</h3>
+          <p style="color: var(--text-secondary); font-size: 0.88rem; line-height: 1.6;">
+            Executes <code>TinyLandingNet</code> via ESP-NN hardware-accelerated vector assembly. Operates on 8-bit quantized weights and activations to classify the terrain beneath the probe into a 3&times;3 spatial hazard grid in exactly 38 milliseconds.
+          </p>
+          <div style="margin-top: 1rem; padding-top: 0.75rem; border-top: 1px solid var(--border-subtle); font-family: var(--font-mono); font-size: 0.75rem; color: var(--text-muted);">
+            Latency: 38 ms &middot; SRAM: 142 KB
+          </div>
+        </div>
+
+        <!-- Card 3: Guidance Engine -->
+        <div class="resend-card">
+          <div class="card-badge" style="color: var(--accent-green); width: fit-content; margin-bottom: 0.75rem;">Core 1 // Guidance</div>
+          <h3 class="card-title" style="margin-bottom: 0.75rem;">Hazard Gradient &amp; Evasion</h3>
+          <p style="color: var(--text-secondary); font-size: 0.88rem; line-height: 1.6;">
+            Calculates the Surface Landing Area Index (SLAI) across all 9 sectors. If the center nadir sector [1,1] exceeds the 0.65 hazard threshold, a 2D spatial gradient vector determines the lowest-risk trajectory and logs the recommended evasion vector for ground recovery.
+          </p>
+          <div style="margin-top: 1rem; padding-top: 0.75rem; border-top: 1px solid var(--border-subtle); font-family: var(--font-mono); font-size: 0.75rem; color: var(--text-muted);">
+            Resolution: 3&times;3 Grid &middot; Threshold: 0.65
+          </div>
+        </div>
+
+        <!-- Card 4: Telemetry & Downlink -->
+        <div class="resend-card">
+          <div class="card-badge" style="color: var(--accent-amber); width: fit-content; margin-bottom: 0.75rem;">Core 1 // Downlink</div>
+          <h3 class="card-title" style="margin-bottom: 0.75rem;">Dual-Stream Telemetry</h3>
+          <p style="color: var(--text-secondary); font-size: 0.88rem; line-height: 1.6;">
+            Downlinks real-time 13-field physical telemetry plus the embedded 3x3 hazard bitmask over the 433MHz LoRa link (9600 baud) for real-time mission control mapping and post-flight recovery.
+          </p>
+          <div style="margin-top: 1rem; padding-top: 0.75rem; border-top: 1px solid var(--border-subtle); font-family: var(--font-mono); font-size: 0.75rem; color: var(--text-muted);">
+            Baud: 9600 &middot; Protocol: Custom CSV
+          </div>
+        </div>
+      </div>
+
+      <!-- Software Pipeline Dataflow Banner -->
+      <div class="resend-card" style="margin-top: 2rem; background: #070707; border-color: rgba(255, 255, 255, 0.12);">
+        <div style="display: flex; align-items: center; justify-content: space-between; flex-wrap: wrap; gap: 1.5rem;">
+          <div style="max-width: 820px;">
+            <div class="card-badge" style="color: var(--accent-cyan); margin-bottom: 0.5rem; display: inline-block;">Deterministic Execution</div>
+            <h3 style="font-size: 1.25rem; font-weight: 600; color: #ffffff; margin-bottom: 0.5rem;">
+              Zero-Copy SRAM Pipeline: 100 ms Control Loop Budget
+            </h3>
+            <p style="color: var(--text-secondary); font-size: 0.9rem; line-height: 1.6;">
+              By eliminating OS context switches and dynamic memory allocation (<code>malloc</code>) during descent, the entire perceive-plan-act cycle executes well within the 100 ms control loop budget. The CanSat re-evaluates ground safety every 50 cm of vertical descent.
+            </p>
+          </div>
+          <a href="tinyml.html" class="btn-resend-pill" style="white-space: nowrap;">Deep Dive TinyML</a>
+        </div>
+      </div>
+    </section>
+
+    <!-- ============================================================== -->
+    <!-- SECTION 5: INTERACTIVE MISSION TIMELINE SCRUBBER               -->
+    <!-- ============================================================== -->
+    <section style="margin-top: 7rem;">
+      <div class="section-header">
+        <div class="section-tag">SIMULATED FLIGHT DYNAMICS</div>
+        <h2 class="section-title">Interactive Mission Timeline Scrubber</h2>
+        <p class="section-desc">
+          Allows users to scrub through the 6 distinct flight phases to inspect real-time telemetry, altitude profiles, and downlinked nadir camera feeds.
+        </p>
+      </div>
+
+      <div class="timeline-layout">
+        <!-- Scrubber Controls & Readouts -->
+        <div class="resend-card">
+          <div class="card-header">
+            <span id="scrubber-phase-badge" class="card-badge" style="color: #ffffff;">Pre-Launch &amp; Ascent</span>
+            <span id="scrubber-time" class="card-badge" style="font-family: var(--font-mono);">T+ 00:00.0</span>
+          </div>
+
+          <div style="display: grid; grid-template-columns: 1fr 1fr; gap: 1rem; margin: 1.5rem 0;">
+            <div style="background: #000000; border: 1px solid var(--border-subtle); border-radius: 8px; padding: 1.25rem;">
+              <div style="font-family: var(--font-mono); font-size: 0.72rem; color: var(--text-muted); text-transform: uppercase;">Altitude AGL</div>
+              <div id="scrubber-alt" style="font-size: 2rem; font-weight: 600; color: #ffffff; font-family: var(--font-mono); margin-top: 0.25rem;">0 m</div>
+            </div>
+            <div style="background: #000000; border: 1px solid var(--border-subtle); border-radius: 8px; padding: 1.25rem;">
+              <div style="font-family: var(--font-mono); font-size: 0.72rem; color: var(--text-muted); text-transform: uppercase;">Vertical Speed</div>
+              <div id="scrubber-vspd" style="font-size: 2rem; font-weight: 600; color: var(--accent-green); font-family: var(--font-mono); margin-top: 0.25rem;">+32.5 m/s</div>
+            </div>
+          </div>
+
+          <div>
+            <div style="display: flex; justify-content: space-between; flex-wrap: wrap; gap: 0.35rem; font-family: var(--font-mono); font-size: 0.72rem; color: var(--text-muted);">
+              <span>01 ASCENT (0s)</span>
+              <span>02 APOGEE (45s)</span>
+              <span>05 TINYML (120s)</span>
+              <span>06 TOUCHDOWN (180s)</span>
+            </div>
+            <input type="range" id="mission-scrubber" class="range-slider" min="0" max="5" step="1" value="0">
+
+            <div class="phase-btn-grid">
+              <button type="button" class="phase-btn active" data-scrubber-phase="0">01 Pad/Ascent</button>
+              <button type="button" class="phase-btn" data-scrubber-phase="1">02 Apogee</button>
+              <button type="button" class="phase-btn" data-scrubber-phase="2">03 Separation</button>
+              <button type="button" class="phase-btn" data-scrubber-phase="3">04 Descent</button>
+              <button type="button" class="phase-btn" data-scrubber-phase="4">05 TinyML</button>
+              <button type="button" class="phase-btn" data-scrubber-phase="5">06 Touchdown</button>
+            </div>
+          </div>
+
+          <div style="margin-top: 1.5rem; padding-top: 1.25rem; border-top: 1px solid var(--border-subtle);">
+            <div style="font-family: var(--font-mono); font-size: 0.72rem; color: var(--text-muted); text-transform: uppercase; margin-bottom: 0.35rem;">
+              Active Telemetry Packet Type
+            </div>
+            <div id="scrubber-packet-badge" style="font-family: var(--font-mono); font-size: 0.8rem; color: var(--text-primary);">
+              CALIBRATION &amp; ASCENT TELEMETRY (CSV @ 9600)
+            </div>
+          </div>
+        </div>
+
+        <!-- Simulated Camera Viewport -->
+        <div class="resend-card" style="padding: 1.5rem;">
+          <div style="display: flex; justify-content: space-between; align-items: center; margin-bottom: 0.75rem;">
+            <span style="font-family: var(--font-mono); font-size: 0.75rem; color: var(--text-muted); text-transform: uppercase;">
+              OV3660 Simulated Nadir View
+            </span>
+            <span style="font-family: var(--font-mono); font-size: 0.72rem; color: var(--accent-green);">
+              10 FPS AIRBORNE
+            </span>
+          </div>
+
+          <canvas id="scrubber-camera-canvas" width="480" height="250"></canvas>
+
+          <div style="margin-top: 1rem; background: #000000; border: 1px solid var(--border-subtle); border-radius: 8px; padding: 0.85rem;">
+            <div style="font-family: var(--font-mono); font-size: 0.72rem; color: var(--text-muted); text-transform: uppercase; margin-bottom: 0.25rem;">
+              Flight Computer Event Log
+            </div>
+            <div id="scrubber-event-log" style="font-family: var(--font-mono); font-size: 0.8rem; color: var(--text-secondary);">
+              T+ 00:00.0 - Ground pad baseline established (1013.25 hPa). Flight ascent initiated.
+            </div>
+          </div>
+        </div>
+      </div>
+    </section>
+
+    <!-- ============================================================== -->
+    <!-- SECTION 6: 3D HARDWARE MODEL & COMPONENT INSPECTOR             -->
+    <!-- ============================================================== -->
+    <section id="hardware-3d-section" style="margin-top: 7rem;">
+      <div class="section-header">
+        <div class="section-tag">INTERACTIVE HARDWARE INSPECTION</div>
+        <h2 class="section-title">CanSat Airframe &amp; Subsystems</h2>
+        <p class="section-desc">
+          Explores the physical 3D structure, component placement, and modular tier layouts of the Cognitive CanSat payload. Drag to rotate, toggle cutaway views, or select individual subsystems to inspect their engineering specifications.
+        </p>
+      </div>
+
+      <div class="hardware-section-layout">
+        <!-- 3D Canvas -->
+        <div id="cansat-3d-canvas-container">
+          <div class="canvas-toolbar-overlay">
+            <button type="button" id="btn-explode-3d" class="canvas-pill-btn">Explode</button>
+            <button type="button" id="btn-shell-toggle" class="canvas-pill-btn">Solid Shell</button>
+            <button type="button" id="btn-rotate-3d" class="canvas-pill-btn active">Auto-Rotate</button>
+            <button type="button" id="btn-zoom-in-3d" class="canvas-pill-btn" title="Zoom In">+</button>
+            <button type="button" id="btn-zoom-out-3d" class="canvas-pill-btn" title="Zoom Out">−</button>
+            <button type="button" id="btn-reset-3d" class="canvas-pill-btn">Reset</button>
+          </div>
+        </div>
+
+        <!-- Component Details & Selector -->
+        <div class="resend-card" style="display: flex; flex-direction: column; justify-content: space-between;">
+          <div>
+            <div class="card-header">
+              <div>
+                <span id="inspection-comp-tier" class="card-badge">Structural Airframe</span>
+                <span id="inspection-comp-mass" class="card-badge" style="color: #ffffff; margin-left: 0.4rem;">68 g</span>
+              </div>
+              <span class="card-badge" style="color: var(--accent-cyan);">Click 3D Parts</span>
+            </div>
+
+            <h3 id="inspection-comp-title" class="card-title" style="font-size: 1.35rem; margin-bottom: 0.5rem;">
+              3D-Printed PLA Airframe &amp; End-Caps
+            </h3>
+            <p id="inspection-comp-desc" style="color: var(--text-secondary); font-size: 0.9rem; line-height: 1.6; margin-bottom: 1.5rem;">
+              Cylindrical 3D-printed PLA body built conforming to international CanSat regulations. Features top and bottom end-plates secured with machine screws, internal standoff mounting bosses, a dedicated bottom 9V battery bay, and a side sensor aperture.
+            </p>
+
+            <div style="background: #000000; border: 1px solid var(--border-subtle); border-radius: 8px; padding: 0.85rem 1.25rem;">
+              <div style="font-family: var(--font-mono); font-size: 0.72rem; color: var(--text-muted); text-transform: uppercase; margin-bottom: 0.25rem;">
+                Engineering Specifications
+              </div>
+              <div id="inspection-comp-specs" style="font-family: var(--font-mono); font-size: 0.82rem; color: var(--text-primary);">
+                66 mm dia x 115 mm height, matte black PLA, countersunk M3 screws, side observation aperture
+              </div>
+            </div>
+          </div>
+
+          <div>
+            <div style="font-family: var(--font-mono); font-size: 0.72rem; color: var(--text-muted); text-transform: uppercase; margin-top: 1.5rem; margin-bottom: 0.5rem;">
+              Direct Subsystem Selection
+            </div>
+            <div class="subsystem-pill-grid">
+              <button type="button" class="subsystem-pill active" data-inspect-target="casing_pla">3D Printed PLA Shell</button>
+              <button type="button" class="subsystem-pill" data-inspect-target="esp32_cam">ESP32-CAM &amp; Vision</button>
+              <button type="button" class="subsystem-pill" data-inspect-target="nadir_camera">OV3660 Lens</button>
+              <button type="button" class="subsystem-pill" data-inspect-target="arduino_nano">Arduino Nano (Brain)</button>
+              <button type="button" class="subsystem-pill" data-inspect-target="lora_sx1278">LoRa SX1278</button>
+              <button type="button" class="subsystem-pill" data-inspect-target="sensor_dht11">DHT11 Humidity</button>
+              <button type="button" class="subsystem-pill" data-inspect-target="sensor_bmp180">BMP180 Baro</button>
+              <button type="button" class="subsystem-pill" data-inspect-target="sensor_mpu6050">MPU6050 IMU</button>
+              <button type="button" class="subsystem-pill" data-inspect-target="sensor_gps">NEO-6M GPS</button>
+              <button type="button" class="subsystem-pill" data-inspect-target="power_battery">9V Battery</button>
+              <button type="button" class="subsystem-pill" data-inspect-target="top_assembly">SMA Whip &amp; Switch</button>
+            </div>
+          </div>
+        </div>
+      </div>
+    </section>
+
+    <!-- ============================================================== -->
+    <!-- SECTION 7: DUAL-TIER HARDWARE ARCHITECTURE & MASS BUDGET       -->
+    <!-- ============================================================== -->
+    <section style="margin-top: 7rem;">
+      <div class="section-header">
+        <div class="section-tag">ELECTROMECHANICAL BREAKDOWN</div>
+        <h2 class="section-title">Dual-Tier Payload Architecture &amp; Mass Budget</h2>
+        <p class="section-desc">
+          Explains why the CanSat is split into two isolated decks to electrically isolate high-frequency optical compute noise from sensitive radio and sensor avionics.
+        </p>
+      </div>
+
+      <div class="tier-grid">
+        <!-- Tier 1 -->
+        <div class="resend-card">
+          <div class="card-header">
+            <span class="card-badge" style="color: var(--accent-green);">Avionics &amp; Sensors</span>
+            <span class="card-badge">Tier 1 // Core Deck</span>
+          </div>
+          <h3 class="card-title" style="margin-bottom: 0.75rem;">Atmospheric &amp; Kinematic Sounding</h3>
+          <p style="color: var(--text-secondary); font-size: 0.9rem; line-height: 1.6; margin-bottom: 1.25rem;">
+            Primary avionics stack powered by an Arduino Nano MCU with LoRa SX1278 telemetry, BMP180 barometric sounding, DHT11 humidity, MPU6050 IMU, and NEO-6M GPS.
+          </p>
+
+          <table class="mass-budget-table">
+            <thead>
+              <tr>
+                <th>Component</th>
+                <th>Interface</th>
+                <th>Mass</th>
+              </tr>
+            </thead>
+            <tbody>
+              <tr>
+                <td>Arduino Nano MCU (ATmega328P)</td>
+                <td>16MHz Core</td>
+                <td>7 g</td>
+              </tr>
+              <tr>
+                <td>SX1278 LoRa Transceiver (Ra-02)</td>
+                <td>SPI Bus</td>
+                <td>9 g</td>
+              </tr>
+              <tr>
+                <td>MPU6050 6-Axis IMU</td>
+                <td>I2C (0x68)</td>
+                <td>3 g</td>
+              </tr>
+              <tr>
+                <td>BMP180 Barometer &amp; Temp</td>
+                <td>I2C (0x77)</td>
+                <td>2 g</td>
+              </tr>
+              <tr>
+                <td>DHT11 Humidity &amp; Temp Sensor</td>
+                <td>1-Wire Digital</td>
+                <td>4 g</td>
+              </tr>
+              <tr>
+                <td>NEO-6M GPS &amp; Ceramic Patch</td>
+                <td>UART (9600)</td>
+                <td>18 g</td>
+              </tr>
+              <tr>
+                <td>Tier 1 Circular FR4 PCB &amp; Standoffs</td>
+                <td>Structural Bus</td>
+                <td>32 g</td>
+              </tr>
+              <tr style="font-weight: 600; color: #ffffff;">
+                <td>Subtotal (Tier 1)</td>
+                <td>Avionics</td>
+                <td>75 g</td>
+              </tr>
+            </tbody>
+          </table>
+        </div>
+
+        <!-- Tier 2 -->
+        <div class="resend-card">
+          <div class="card-header">
+            <span class="card-badge" style="color: var(--accent-cyan);">Optical Edge AI</span>
+            <span class="card-badge">Tier 2 // Vision &amp; Chassis</span>
+          </div>
+          <h3 class="card-title" style="margin-bottom: 0.75rem;">Nadir Vision &amp; 3D-Printed Chassis</h3>
+          <p style="color: var(--text-secondary); font-size: 0.9rem; line-height: 1.6; margin-bottom: 1.25rem;">
+            Dedicated optical edge tier with an AI-Thinker ESP32-CAM and OV3660 camera running quantized TinyLandingNet, powered by a 9V battery inside a 3D-printed PLA body.
+          </p>
+
+          <table class="mass-budget-table">
+            <thead>
+              <tr>
+                <th>Component</th>
+                <th>Interface</th>
+                <th>Mass</th>
+              </tr>
+            </thead>
+            <tbody>
+              <tr>
+                <td>AI-Thinker ESP32-CAM &amp; Dev Board</td>
+                <td>Dual-Core 240MHz</td>
+                <td>22 g</td>
+              </tr>
+              <tr>
+                <td>OV3660 / OV2640 Nadir Camera</td>
+                <td>DVP Ribbon</td>
+                <td>5 g</td>
+              </tr>
+              <tr>
+                <td>3D-Printed PLA Cylindrical Shell</td>
+                <td>Chassis (66mm)</td>
+                <td>42 g</td>
+              </tr>
+              <tr>
+                <td>3D-Printed Top &amp; Bottom End-Caps</td>
+                <td>End Plates</td>
+                <td>26 g</td>
+              </tr>
+              <tr>
+                <td>9V Alkaline Battery (HW 9V) &amp; Snap Clip</td>
+                <td>Power Supply</td>
+                <td>46 g</td>
+              </tr>
+              <tr>
+                <td>Brass SMA Connector, Whip Antenna &amp; Switch</td>
+                <td>RF &amp; Power</td>
+                <td>16 g</td>
+              </tr>
+              <tr>
+                <td>Recovery Linkage &amp; M3 Machine Screws</td>
+                <td>Fasteners</td>
+                <td>18 g</td>
+              </tr>
+              <tr style="font-weight: 600; color: #ffffff;">
+                <td>Subtotal (Tier 2, Power &amp; Chassis)</td>
+                <td>Vision &amp; Chassis</td>
+                <td>175 g</td>
+              </tr>
+              <tr style="font-weight: 700; color: #ffffff; background: rgba(255, 255, 255, 0.05);">
+                <td>TOTAL CANSAT MASS</td>
+                <td>100% Compliant</td>
+                <td>250 g / 350 g Max</td>
+              </tr>
+            </tbody>
+          </table>
+        </div>
+      </div>
+
+      <!-- Total Mass Compliance Banner -->
+      <div class="resend-card" style="margin-top: 1.5rem; background: #070707; border-color: rgba(34, 197, 94, 0.3); text-align: center; padding: 1.25rem;">
+        <div style="font-family: var(--font-mono); font-size: 0.95rem; font-weight: 600; color: #ffffff;">
+          Total CanSat Mass: <span style="color: var(--accent-green);">250 g</span> / 350 g Maximum Allowed Limit &mdash; <span style="color: var(--accent-green);">100% Competition Compliant</span>
+        </div>
+      </div>
+    </section>
+
+  </div>
+
+  <!-- ============================================================== -->
+  <!-- RESEND FOOTER                                                  -->
+  <!-- ============================================================== -->
+  <footer class="resend-footer">
+    <div class="footer-content">
+      <div class="footer-brand">
+        Cognitive CanSat Project // Sounding Pico-Satellite Autonomous Landing Research
+      </div>
+      <ul class="footer-links">
+        <li><a href="index.html" class="footer-link">Home</a></li>
+        <li><a href="tinyml.html" class="footer-link">TinyML Deep Dive</a></li>
+        <li><a href="dashboard.html" class="footer-link">Mission Control</a></li>
+        <li><a href="models.html" class="footer-link">ML Models</a></li>
+        <li><a href="analysis.html" class="footer-link">Flight Analysis</a></li>
+        <li><a href="results.html" class="footer-link">Research &amp; Results</a></li>
+      </ul>
+    </div>
+  </footer>
+
+  <!-- Scripts -->
+  <script src="js/cansat-3d.js"></script>
+  <script src="js/mission-slider.js"></script>
+  <script>
+    // Tab switching for hero code terminal
+    const tabCpp = document.getElementById('tab-cpp');
+    const tabJson = document.getElementById('tab-json');
+    const tabCsv = document.getElementById('tab-csv');
+    const codeDisplay = document.getElementById('code-display');
+
+    if (tabCpp && tabJson && tabCsv && codeDisplay) {
+      tabCpp.addEventListener('click', () => {
+        tabCpp.classList.add('active');
+        tabJson.classList.remove('active');
+        tabCsv.classList.remove('active');
+        codeDisplay.innerHTML = `<span class="code-comment">// Edge TinyLandingNet Real-Time Forward Pass (ESP32-CAM)</span>
+<span class="code-keyword">#include</span> <span class="code-string">"model_data.h"</span>
+<span class="code-keyword">#include</span> <span class="code-string">"esp_camera.h"</span>
+
+<span class="code-keyword">void</span> <span class="code-function">on_descent_frame</span>(camera_fb_t *fb) {
+  <span class="code-comment">// 1. Camera captures at QVGA; crop &amp; resize frame to 64x64 for model input</span>
+  tensor_t input = <span class="code-function">preprocess_optical_frame</span>(fb->buf, <span class="code-number">64</span>, <span class="code-number">64</span>);
+
+  <span class="code-comment">// 2. Execute INT8 quantized CNN (~16.3ms estimated edge latency)</span>
+  hazard_grid_t grid = TinyLandingNet::<span class="code-function">infer</span>(input);
+
+  <span class="code-comment">// 3. Center Nadir Sector [1,1] Hazard Verification</span>
+  <span class="code-keyword">if</span> (grid.sectors[<span class="code-number">1</span>][<span class="code-number">1</span>].hazard_score > <span class="code-number">0.65f</span>) {
+    Vector2D evade = <span class="code-function">compute_evasion_vector</span>(grid);
+    <span class="code-function">telemetry_downlink</span>(evade.angle, grid.slai_score);
+    <span class="code-comment">// Downlink optimal evasion advisory vector to ground station</span>
+  }
+}`;
+      });
+
+      tabJson.addEventListener('click', () => {
+        tabJson.classList.add('active');
+        tabCpp.classList.remove('active');
+        tabCsv.classList.remove('active');
+        codeDisplay.innerHTML = `{
+  <span class="code-string">"timestamp_utc"</span>: <span class="code-string">"2026-09-19T13:45:12.450Z"</span>,
+  <span class="code-string">"altitude_agl_m"</span>: <span class="code-number">320.4</span>,
+  <span class="code-string">"descent_rate_mps"</span>: <span class="code-number">-5.02</span>,
+  <span class="code-string">"nadir_sector"</span>: [<span class="code-number">1</span>, <span class="code-number">1</span>],
+  <span class="code-string">"nadir_status"</span>: <span class="code-string">"CRITICAL_HAZARD"</span>,
+  <span class="code-string">"nadir_classification"</span>: <span class="code-string">"ROOF_ASPHALT"</span>,
+  <span class="code-string">"slai_score"</span>: <span class="code-number">0.142</span>,
+  <span class="code-string">"advisory_evasion"</span>: {
+    <span class="code-string">"evade_bearing_deg"</span>: <span class="code-number">90</span>,
+    <span class="code-string">"target_sector"</span>: [<span class="code-number">1</span>, <span class="code-number">2</span>],
+    <span class="code-string">"target_status"</span>: <span class="code-string">"SAFE_LZ_GRASS"</span>
+  },
+  <span class="code-string">"inference_ms"</span>: <span class="code-number">38.2</span>
+}`;
+      });
+
+      tabCsv.addEventListener('click', () => {
+        tabCsv.classList.add('active');
+        tabCpp.classList.remove('active');
+        tabJson.classList.remove('active');
+        codeDisplay.innerHTML = `<span class="code-comment"># 13-Field Primary LoRa Telemetry Stream (9600 baud)</span>
+<span class="code-comment"># temp,press,alt,gx,gy,gz,ax,ay,az,lat,lon,hum,volt</span>
+<span class="code-number">24.50</span>,<span class="code-number">1013.25</span>,<span class="code-number">1200.40</span>,<span class="code-number">1.10</span>,<span class="code-number">-2.20</span>,<span class="code-number">0.30</span>,<span class="code-number">0.10</span>,<span class="code-number">0.20</span>,<span class="code-number">0.98</span>,<span class="code-number">22.572700</span>,<span class="code-number">88.365500</span>,<span class="code-number">55.00</span>,<span class="code-number">3.90</span>
+<span class="code-number">24.45</span>,<span class="code-number">1013.40</span>,<span class="code-number">1196.20</span>,<span class="code-number">1.15</span>,<span class="code-number">-2.10</span>,<span class="code-number">0.28</span>,<span class="code-number">0.12</span>,<span class="code-number">0.18</span>,<span class="code-number">1.02</span>,<span class="code-number">22.572710</span>,<span class="code-number">88.365515</span>,<span class="code-number">55.10</span>,<span class="code-number">3.90</span>
+<span class="code-number">24.40</span>,<span class="code-number">1013.60</span>,<span class="code-number">1192.10</span>,<span class="code-number">1.20</span>,<span class="code-number">-2.05</span>,<span class="code-number">0.25</span>,<span class="code-number">0.09</span>,<span class="code-number">0.19</span>,<span class="code-number">1.00</span>,<span class="code-number">22.572720</span>,<span class="code-number">88.365530</span>,<span class="code-number">55.20</span>,<span class="code-number">3.89</span>
+<span class="code-number">24.35</span>,<span class="code-number">1013.85</span>,<span class="code-number">1187.90</span>,<span class="code-number">1.18</span>,<span class="code-number">-2.12</span>,<span class="code-number">0.31</span>,<span class="code-number">0.11</span>,<span class="code-number">0.21</span>,<span class="code-number">0.99</span>,<span class="code-number">22.572730</span>,<span class="code-number">88.365545</span>,<span class="code-number">55.30</span>,<span class="code-number">3.89</span>`;
+      });
+    }
+  </script>
+</body>
+</html>

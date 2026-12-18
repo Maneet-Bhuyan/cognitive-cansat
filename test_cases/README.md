@@ -1,0 +1,35 @@
+# Synthetic Flight Profiles & Telemetry Test Cases
+
+This directory contains ten representative mission telemetry datasets in RFC 4180 CSV format, spanning nominal sounding flights, anomaly regimes, and pre-flight static pad tests, as well as the sensor ablation evaluation notebook.
+
+## Flight Profiles
+
+* **`01_nominal_sounding_flight.csv`**: Nominal sounding trajectory with 650 m apogee and compliant parachute descent (7.2 m/s).
+* **`02_high_altitude_burst_1200m.csv`**: Extended altitude mission with low-pressure and sub-zero atmospheric sounding.
+* **`03_severe_wind_shear_drift.csv`**: High lateral crosswinds with extended drift displacement and recovery bearing analysis.
+* **`04_apogee_ejection_shock_tumble.csv`**: Pyrotechnic deployment transient shock (> 14g) and tumbling motion.
+* **`05_parachute_pendulum_resonance.csv`**: Dynamic pendulum oscillation under canopy (2.5 Hz angular rate swinging).
+* **`06_delayed_chute_deployment.csv`**: Drogue failure and late main deployment with high free-fall descent speed.
+* **`07_thermal_inversion_sounding.csv`**: Atmospheric sounding profile featuring a positive thermal inversion layer.
+* **`08_sensor_glitch_gps_recovery.csv`**: Intermittent GNSS dropout, corrupt field recovery, and packet reconnection.
+* **`09_low_battery_voltage_sag.csv`**: Rapid LiPo cell discharge (< 3.4V) triggering low-voltage brownout warnings.
+* **`10_ground_pad_static_test.csv`**: Launch pad pre-flight static test for sensor zeroing, gyro drift, and RF link verification.
+
+## Sensor Suite Ablation & Evaluation Notebook
+
+* **`cansat_eval_ablation.ipynb`**: Interactive Jupyter evaluation notebook performing multi-sensor ablation studies across all 10 mission profiles.
+  * Systematically drops sensor modalities (IMU accelerometers/gyros, Barometer pressure/temperature, and Environmental sensors).
+  * Computes MetPy atmospheric potential temperature, equivalent potential temperature, and hypsometric altitude.
+  * Benchmarks Time-to-Touchdown (TTD) regression accuracy and aerodynamic descent regime classification across 4 configurations:
+    1. **Full Sensor Suite** (Benchmark baseline)
+    2. **No IMU** (Barometer + GNSS + Environmental)
+    3. **No Environmental / Barometer** (IMU + GNSS)
+    4. **GPS-Only** (Single modality fallback)
+  * Output metrics are exported to `ml/ablation_benchmarks.json` and rendered in `analysis.html`.
+
+## Web Integration & REST APIs
+
+These mission profiles are dynamically served by the backend and visualized on the web dashboard:
+* `GET /api/analysis/scenarios`: Returns metadata, apogee, flight duration, and packet counts for all 10 scenarios.
+* `GET /api/analysis/scenario/{scenario_name}`: Returns the raw CSV flight record for interactive rendering on `analysis.html` and `results.html`.
+* `POST /api/analysis/run-ablation`: Executes dynamic sensor dropout trials directly on any chosen flight profile.

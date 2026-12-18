@@ -1,0 +1,443 @@
+{
+  "ensemble_configuration": {
+    "num_simulated_flights": 100,
+    "total_frames_evaluated": 44555,
+    "training_seed": 1001,
+    "test_random_seed": 20261022,
+    "zero_train_test_overlap": true,
+    "zero_analytical_bias_formula": true,
+    "zero_picp_interval_padding": true,
+    "apogee_range_m": [
+      450.0,
+      1250.0
+    ],
+    "ascent_velocity_range_mps": [
+      3.8,
+      5.4
+    ],
+    "canopy_cd_range": [
+      0.68,
+      1.32
+    ],
+    "venturi_cp_range": [
+      0.38,
+      0.62
+    ],
+    "wind_speed_range_mps": [
+      1.2,
+      17.5
+    ],
+    "rf_packet_loss_range_pct": [
+      0.5,
+      6.5
+    ],
+    "mean_packet_completeness_pct": 96.53
+  },
+  "hardware_bench_calibration": {
+    "total_real_hardware_packets": 362,
+    "sessions_count": 3,
+    "sessions": [
+      {
+        "mission_id": "MSN-20260920-192811-A2F9",
+        "mission_name": " Testing Sensors(Maneet) - 12:57:50 AM",
+        "packets": 106,
+        "regime": "Stationary Bench Baseline",
+        "altitude_mean_m": 867.53,
+        "altitude_std_m": 0.504,
+        "pressure_mean_hpa": 913.0,
+        "pressure_std_hpa": 0.0,
+        "temp_mean_c": 27.83,
+        "temp_std_c": 0.184,
+        "humidity_mean_pct": 67.34,
+        "humidity_std_pct": 1.524,
+        "ax_std_g": 0.0324,
+        "ay_std_g": 0.0194,
+        "az_std_g": 0.0164,
+        "gx_std_dps": 1.751,
+        "gy_std_dps": 2.516,
+        "gz_std_dps": 5.547,
+        "battery_mean_v": 5.537,
+        "battery_std_v": 0.0222
+      },
+      {
+        "mission_id": "MSN-20260920-194606-2DD8",
+        "mission_name": "Auto Flight 2026-09-20_011606",
+        "packets": 135,
+        "regime": "Stationary Bench Baseline",
+        "altitude_mean_m": 869.9,
+        "altitude_std_m": 0.342,
+        "pressure_mean_hpa": 912.91,
+        "pressure_std_hpa": 0.286,
+        "temp_mean_c": 28.82,
+        "temp_std_c": 0.146,
+        "humidity_mean_pct": 67.79,
+        "humidity_std_pct": 1.513,
+        "ax_std_g": 0.0,
+        "ay_std_g": 0.0,
+        "az_std_g": 0.0,
+        "gx_std_dps": 0.076,
+        "gy_std_dps": 0.114,
+        "gz_std_dps": 0.095,
+        "battery_mean_v": 5.534,
+        "battery_std_v": 0.0359
+      },
+      {
+        "mission_id": "MSN-20260921-092203-74EE",
+        "mission_name": "Auto Flight 2026-09-21_145203",
+        "packets": 121,
+        "regime": "Dynamic Bench Handling & Tilt Excitation",
+        "altitude_mean_m": 883.19,
+        "altitude_std_m": 9.447,
+        "pressure_mean_hpa": 911.02,
+        "pressure_std_hpa": 1.294,
+        "temp_mean_c": 30.77,
+        "temp_std_c": 0.717,
+        "humidity_mean_pct": 67.55,
+        "humidity_std_pct": 1.439,
+        "ax_std_g": 0.2911,
+        "ay_std_g": 0.205,
+        "az_std_g": 0.1506,
+        "gx_std_dps": 15.0,
+        "gy_std_dps": 23.008,
+        "gz_std_dps": 17.802,
+        "battery_mean_v": 5.549,
+        "battery_std_v": 0.0329
+      }
+    ],
+    "calibrated_stationary_noise_floor": {
+      "baro_altitude_sigma_m": 0.423,
+      "baro_pressure_sigma_hpa": 0.143,
+      "temperature_sigma_c": 0.165,
+      "humidity_sigma_pct": 1.518,
+      "accel_sigma_g": 0.0114,
+      "gyro_sigma_dps": 1.683
+    }
+  },
+  "state_estimation_comparison": {
+    "raw_barometric_altimetry": {
+      "altitude_rmse_m": {
+        "mean": 1.7763,
+        "std": 0.4263,
+        "median": 1.6325,
+        "iqr": 0.5044,
+        "min": 1.2448,
+        "max": 3.4688,
+        "ci95": [
+          1.6928,
+          1.8599
+        ]
+      },
+      "altitude_mae_m": {
+        "mean": 1.4028,
+        "std": 0.2222,
+        "median": 1.3611,
+        "iqr": 0.318,
+        "min": 1.0164,
+        "max": 1.891,
+        "ci95": [
+          1.3593,
+          1.4464
+        ]
+      },
+      "altitude_p95_m": {
+        "mean": 2.9962,
+        "std": 0.4347,
+        "median": 2.9325,
+        "iqr": 0.3965,
+        "min": 2.2979,
+        "max": 5.5821,
+        "ci95": [
+          2.911,
+          3.0814
+        ]
+      },
+      "velocity_rmse_mps": {
+        "mean": 0.8899,
+        "std": 0.078,
+        "median": 0.8736,
+        "iqr": 0.0589,
+        "min": 0.785,
+        "max": 1.1981,
+        "ci95": [
+          0.8746,
+          0.9051
+        ]
+      }
+    },
+    "savitzky_golay_filter": {
+      "altitude_rmse_m": {
+        "mean": 1.7782,
+        "std": 0.4777,
+        "median": 1.647,
+        "iqr": 0.553,
+        "min": 1.165,
+        "max": 3.6031,
+        "ci95": [
+          1.6846,
+          1.8718
+        ]
+      },
+      "altitude_mae_m": {
+        "mean": 1.3972,
+        "std": 0.2403,
+        "median": 1.3893,
+        "iqr": 0.3733,
+        "min": 0.9417,
+        "max": 1.9376,
+        "ci95": [
+          1.3501,
+          1.4443
+        ]
+      },
+      "altitude_p95_m": {
+        "mean": 2.9152,
+        "std": 0.4455,
+        "median": 2.8456,
+        "iqr": 0.6673,
+        "min": 2.1061,
+        "max": 4.6111,
+        "ci95": [
+          2.8279,
+          3.0025
+        ]
+      },
+      "velocity_rmse_mps": {
+        "mean": 0.8029,
+        "std": 0.1832,
+        "median": 0.7655,
+        "iqr": 0.153,
+        "min": 0.5959,
+        "max": 1.6774,
+        "ci95": [
+          0.767,
+          0.8388
+        ]
+      }
+    },
+    "adaptive_1d_kalman_filter": {
+      "altitude_rmse_m": {
+        "mean": 1.2813,
+        "std": 0.4803,
+        "median": 1.1063,
+        "iqr": 0.3909,
+        "min": 0.8017,
+        "max": 2.9352,
+        "ci95": [
+          1.1872,
+          1.3755
+        ]
+      },
+      "altitude_mae_m": {
+        "mean": 0.9202,
+        "std": 0.175,
+        "median": 0.8856,
+        "iqr": 0.2445,
+        "min": 0.6279,
+        "max": 1.3275,
+        "ci95": [
+          0.8859,
+          0.9545
+        ]
+      },
+      "altitude_p95_m": {
+        "mean": 2.0872,
+        "std": 0.3163,
+        "median": 2.0231,
+        "iqr": 0.4035,
+        "min": 1.5391,
+        "max": 3.1476,
+        "ci95": [
+          2.0252,
+          2.1492
+        ]
+      },
+      "velocity_rmse_mps": {
+        "mean": 0.8394,
+        "std": 0.3892,
+        "median": 0.6839,
+        "iqr": 0.1555,
+        "min": 0.5145,
+        "max": 2.1617,
+        "ci95": [
+          0.7631,
+          0.9157
+        ]
+      }
+    },
+    "pure_extratrees_ml": {
+      "altitude_rmse_m": {
+        "mean": 0.9818,
+        "std": 0.0463,
+        "median": 0.9743,
+        "iqr": 0.0584,
+        "min": 0.8746,
+        "max": 1.1261,
+        "ci95": [
+          0.9727,
+          0.9909
+        ]
+      },
+      "altitude_mae_m": {
+        "mean": 0.7825,
+        "std": 0.0373,
+        "median": 0.7751,
+        "iqr": 0.0469,
+        "min": 0.7019,
+        "max": 0.9053,
+        "ci95": [
+          0.7752,
+          0.7898
+        ]
+      },
+      "altitude_p95_m": {
+        "mean": 1.912,
+        "std": 0.1091,
+        "median": 1.9103,
+        "iqr": 0.1556,
+        "min": 1.6787,
+        "max": 2.1563,
+        "ci95": [
+          1.8906,
+          1.9334
+        ]
+      },
+      "velocity_rmse_mps": {
+        "mean": 0.4775,
+        "std": 0.0888,
+        "median": 0.4684,
+        "iqr": 0.1347,
+        "min": 0.3285,
+        "max": 0.7021,
+        "ci95": [
+          0.4601,
+          0.4949
+        ]
+      }
+    },
+    "hybrid_kalman_extratrees_calibrator": {
+      "altitude_rmse_m": {
+        "mean": 0.9026,
+        "std": 0.2001,
+        "median": 0.8291,
+        "iqr": 0.1297,
+        "min": 0.7224,
+        "max": 1.7366,
+        "ci95": [
+          0.8633,
+          0.9418
+        ]
+      },
+      "altitude_mae_m": {
+        "mean": 0.654,
+        "std": 0.0732,
+        "median": 0.6321,
+        "iqr": 0.085,
+        "min": 0.5491,
+        "max": 0.9307,
+        "ci95": [
+          0.6396,
+          0.6683
+        ]
+      },
+      "altitude_p95_m": {
+        "mean": 1.6752,
+        "std": 0.3162,
+        "median": 1.6046,
+        "iqr": 0.2155,
+        "min": 1.3873,
+        "max": 3.4537,
+        "ci95": [
+          1.6133,
+          1.7372
+        ]
+      },
+      "velocity_rmse_mps": {
+        "mean": 0.6192,
+        "std": 0.2585,
+        "median": 0.5335,
+        "iqr": 0.1543,
+        "min": 0.3693,
+        "max": 1.5907,
+        "ci95": [
+          0.5685,
+          0.6699
+        ]
+      }
+    }
+  },
+  "ml_pipeline_ensemble_metrics": {
+    "flight_phase_classifier_accuracy_pct": {
+      "mean": 94.2983,
+      "std": 3.5019,
+      "median": 95.5435,
+      "iqr": 3.2759,
+      "min": 77.0833,
+      "max": 97.7492,
+      "ci95": [
+        93.6119,
+        94.9847
+      ]
+    },
+    "flight_phase_classifier_macro_f1_pct": {
+      "mean": 64.301,
+      "std": 7.9431,
+      "median": 67.1044,
+      "iqr": 15.0121,
+      "min": 48.0871,
+      "max": 80.5078,
+      "ci95": [
+        62.7441,
+        65.8578
+      ]
+    },
+    "isolation_forest_anomaly_roc_auc": 0.8537,
+    "apogee_regressor_rmse_m": {
+      "mean": 279.275,
+      "std": 87.5424,
+      "median": 268.1729,
+      "iqr": 135.1055,
+      "min": 161.5385,
+      "max": 471.3161,
+      "ci95": [
+        262.1166,
+        296.4333
+      ]
+    },
+    "apogee_regressor_mae_m": {
+      "mean": 241.0679,
+      "std": 91.7895,
+      "median": 229.827,
+      "iqr": 143.6237,
+      "min": 118.3258,
+      "max": 447.9011,
+      "ci95": [
+        223.0772,
+        259.0586
+      ]
+    },
+    "touchdown_ttd_rmse_s": {
+      "mean": 6.8619,
+      "std": 2.7169,
+      "median": 6.3679,
+      "iqr": 3.8055,
+      "min": 2.555,
+      "max": 14.1268,
+      "ci95": [
+        6.3294,
+        7.3944
+      ]
+    },
+    "touchdown_80pct_interval_coverage_pct": {
+      "mean": 92.3766,
+      "std": 11.4296,
+      "median": 98.1176,
+      "iqr": 10.522,
+      "min": 53.2995,
+      "max": 100.0,
+      "ci95": [
+        90.1364,
+        94.6168
+      ]
+    }
+  }
+}

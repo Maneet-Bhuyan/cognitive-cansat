@@ -1,0 +1,56 @@
+﻿[
+    {
+        "asset":  "mobilenet_v3_small.onnx",
+        "dest":  "ml/saved_models/mobilenet_v3_small.onnx",
+        "sha256":  "b6712125efa9ecf2a0fff37ca7425822bdf169cca67e206b4f9e1cd79b03cf58",
+        "size":  6097470
+    },
+    {
+        "asset":  "sensor_calibrator.joblib",
+        "dest":  "ml/saved_models/sensor_calibrator.joblib",
+        "sha256":  "0bc7a79edd4c851266e6c973534c2b3a1f88ec53cbc31129a252aff9c6e3be07",
+        "size":  51391588
+    },
+    {
+        "asset":  "resnet18_best.pth",
+        "dest":  "ml/saved_models/resnet18_best.pth",
+        "sha256":  "502b4a238c943a7e061b59d4e10068a5df630527d5e25d3d0fabb054ee302ed5",
+        "size":  44793842
+    },
+    {
+        "asset":  "resnet18.onnx",
+        "dest":  "ml/saved_models/resnet18.onnx",
+        "sha256":  "44f9f14d415a8a7ea2fac47f07b48d2e4a49bd50a813c4576045023c807a8021",
+        "size":  44704785
+    },
+    {
+        "asset":  "aerial_beaverhead_river_canopy.webm",
+        "dest":  "tinyml_test_videos/03_water_hazards_and_canopy/aerial_beaverhead_river_canopy.webm",
+        "sha256":  "f564278597b3f47b803d1d021af79adc5eac3ab5ecb0ecfb409100a9bf0f0645",
+        "size":  5911526
+    },
+    {
+        "asset":  "Cognitive_CanSat_Pitch_Deck.pptx",
+        "dest":  "reports/Cognitive_CanSat_Pitch_Deck.pptx",
+        "sha256":  "6a5c96e72f14ad3bf488bb6bdd0fc6f1b0013adb330d2b1653be3c588393a38f",
+        "size":  2041503
+    },
+    {
+        "asset":  "aerial_village_roads_and_rooftops.webm",
+        "dest":  "tinyml_test_videos/02_urban_roads_and_buildings/aerial_village_roads_and_rooftops.webm",
+        "sha256":  "71013f65c8507de293cc2e2ddd8e4c8778c68f4d5f714bcb57bd89e1a5a5b5e0",
+        "size":  22374916
+    },
+    {
+        "asset":  "aerial_hemp_field_descent.webm",
+        "dest":  "tinyml_test_videos/01_farmland_and_pasture/aerial_hemp_field_descent.webm",
+        "sha256":  "f4c8539b27b397ec923782802938fab96132f5e05a72cc8512ea4fdd136773b7",
+        "size":  29309392
+    },
+    {
+        "asset":  "mobilenet_v3_small_best.pth",
+        "dest":  "ml/saved_models/mobilenet_v3_small_best.pth",
+        "sha256":  "6c9c2ff6669785bc072ea0c2edb816ae682861c5ff63315c01a4a07ebb748f4c",
+        "size":  6225290
+    }
+]

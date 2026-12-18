@@ -1,0 +1,57 @@
+# Virtual environments / secrets
+.venv/
+.venv*/
+venv/
+.env
+.pytest_cache/
+
+# Python caches / logs
+__pycache__/
+*.pyc
+*.pyo
+*.pyd
+*.log
+
+# Heavy assets: fetched by scripts/download_assets.py, never committed
+*.zip
+*.pth
+*.pt
+*.onnx
+*.pptx
+*.webm
+*.mkv
+*.avi
+*.mov
+*.npy
+*.npz
+*.h5
+*.ckpt
+ml/saved_models/sensor_calibrator.joblib
+data/eurosat/
+data/EuroSAT*/
+
+# Videos: only the one small bundled demo clip is tracked
+tinyml_test_videos/**/*.mp4
+!tinyml_test_videos/03_water_hazards_and_canopy/aerial_rocky_coastline_waves.mp4
+
+# Local databases / runtime state
+*.db
+*.sqlite
+*.sqlite3
+*.db-wal
+*.db-shm
+
+# IDE / OS
+.vscode/
+.idea/
+.DS_Store
+Thumbs.db
+scratch/
+tests/scratch/
+*.backup.*
+*.stl
+drivers/
+
+# Firmware build output
+build/
+firmware/**/build/
