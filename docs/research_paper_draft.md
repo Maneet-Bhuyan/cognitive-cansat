@@ -1,7 +1,7 @@
 # Cognitive CanSat Mission Control: Physics-Informed Telemetry Analytics, Quantized Edge TinyML Landing Safety, and Multi-Tier Vision Verification for Sounding Pico-Satellites
 
 **Author:** Maneet Bhuyan  
-**Affiliation:** Department of Computer Science and Engineering, MVJ College of Engineering, Bangalore, India  
+**Affiliation:** Independent Researcher, Bangalore, India  
 **Date:** October 2026  
 
 ---

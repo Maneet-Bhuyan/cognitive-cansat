@@ -215,7 +215,7 @@
     return nativeFetch(input, init);
   };
 
-  // 3. Inject subtle Static Replay Mode badge at top of page
+  // 3. Inject subtle, non-sticky Static Replay Mode bar at top of body (scrolls away naturally)
   function injectBanner() {
     if (document.getElementById("cansat-static-demo-bar")) return;
     const bar = document.createElement("div");
@@ -223,11 +223,11 @@
     bar.setAttribute(
       "style",
       [
-        "position:sticky", "top:0", "z-index:99999",
-        "display:flex", "align-items:center", "justify-content:center", "gap:12px", "flex-wrap:wrap",
-        "padding:6px 14px", "background:rgba(9,13,24,0.95)", "backdrop-filter:blur(8px)",
-        "border-bottom:1px solid rgba(56,189,248,0.28)",
-        "font-family:ui-monospace,SFMono-Regular,Menlo,monospace", "font-size:12px", "color:#cbd5e1",
+        "position:relative", "z-index:10",
+        "display:flex", "align-items:center", "justify-content:center", "gap:10px", "flex-wrap:wrap",
+        "padding:5px 12px", "background:#090d18",
+        "border-bottom:1px solid rgba(56,189,248,0.22)",
+        "font-family:ui-monospace,SFMono-Regular,Menlo,monospace", "font-size:11.5px", "color:#cbd5e1",
       ].join(";")
     );
     bar.innerHTML =

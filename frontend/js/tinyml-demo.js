@@ -364,7 +364,9 @@
         isPlaying = !isPlaying;
         playBtn.textContent = isPlaying ? 'PAUSE' : 'PLAY';
         if (isPlaying) {
-          if (videoElement && !videoElement.paused) videoElement.play();
+          if (videoElement && videoElement.src) {
+            videoElement.play().catch(() => {});
+          }
           playLoop(performance.now());
         } else {
           if (videoElement) videoElement.pause();
@@ -399,8 +401,12 @@
       obs.observe(videoCanvas);
     }
 
-    // Initial render placeholder
-    renderReplayHudFrame();
+    // Auto-load the default selected preset video if available
+    if (presetSelect && presetSelect.value) {
+      loadVideoSource(presetSelect.value);
+    } else {
+      renderReplayHudFrame();
+    }
   }
 
   let isReplayVisible = true;
@@ -411,8 +417,18 @@
       videoElement.crossOrigin = 'anonymous';
       videoElement.loop = true;
       videoElement.muted = true;
+      videoElement.playsInline = true;
+      videoElement.setAttribute('playsinline', '');
+      videoElement.setAttribute('muted', '');
+      videoElement.addEventListener('loadeddata', () => {
+        if (videoCtx && videoCanvas && videoElement.readyState >= 2) {
+          videoCtx.drawImage(videoElement, 0, 0, videoCanvas.width, videoCanvas.height);
+          analyzeAndDrawHud(videoCtx, videoCanvas.width, videoCanvas.height);
+        }
+      });
     }
     videoElement.src = url;
+    videoElement.load();
     videoElement.play().then(() => {
       isPlaying = true;
       const playBtn = document.getElementById('btn-replay-play');
