@@ -460,7 +460,14 @@
           <button type="button" class="fps-btn active" data-terrain="urban">Urban Buildings (Hazard)</button>
           <button type="button" class="fps-btn" data-terrain="water">Water Body (Hazard)</button>
           <button type="button" class="fps-btn" data-terrain="boulders">Boulder Field (Obstacle)</button>
+          <label for="visualizer-image-upload" class="fps-btn" style="cursor: pointer; border-color: rgba(56, 189, 248, 0.5); color: #38bdf8;">
+            + Upload Custom Image
+          </label>
+          <input type="file" id="visualizer-image-upload" accept="image/*" style="display: none;">
         </div>
+
+        <!-- Real Aerial Sample Frame Gallery -->
+        <div id="visualizer-sample-gallery" style="display: flex; justify-content: center; gap: 0.5rem; flex-wrap: wrap; margin-top: 0.85rem;"></div>
       </div>
 
       <div class="resend-card">
@@ -561,7 +568,10 @@
                 Select Flight Video Preset
               </label>
               <select id="replay-preset-select" style="width: 100%; background: #000000; color: #ffffff; border: 1px solid var(--border-subtle); border-radius: 6px; padding: 0.55rem 0.75rem; font-size: 0.8rem; font-family: var(--font-mono); outline: none;">
-                <option value="assets/videos/aerial_rocky_coastline_waves.mp4" selected>01 Rocky Coastline &amp; Surf (Bundled Aerial Flight Clip)</option>
+                <option value="assets/videos/aerial_hemp_field_descent.mp4" selected>01 Farmland &amp; Pasture (Nominal LZ)</option>
+                <option value="assets/videos/aerial_village_roads_and_rooftops.mp4">02 Village Roads &amp; Rooftops (Urban Hazard)</option>
+                <option value="assets/videos/aerial_beaverhead_river_canopy.mp4">03 River &amp; Dense Canopy (Water / Canopy)</option>
+                <option value="assets/videos/aerial_rocky_coastline_waves.mp4">04 Rocky Coastline &amp; Surf (Immersion Risk)</option>
               </select>
             </div>
 

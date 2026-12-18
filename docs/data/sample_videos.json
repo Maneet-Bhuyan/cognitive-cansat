@@ -1,1 +1,42 @@
-[{"id":"coastline","title":"04 Coastline & Ocean Surf (Immersion) - Bundled Sample","category":"03_water_hazards_and_canopy","filename":"aerial_rocky_coastline_waves.mp4","url":"assets/videos/aerial_rocky_coastline_waves.mp4","expected_class":"WATER_HAZARD","available":true,"desc":"Vertical nadir view of breaking ocean surf and coastal rock shelves."}]
+[
+  {
+    "id": "farmland",
+    "title": "01 Farmland & Pasture (Nominal LZ)",
+    "category": "01_farmland_and_pasture",
+    "filename": "aerial_hemp_field_descent.mp4",
+    "url": "assets/videos/aerial_hemp_field_descent.mp4",
+    "expected_class": "SAFE_LZ",
+    "available": true,
+    "desc": "Overhead descent over green crops, pasture, and dirt trails with high vegetative index (VARI > +0.15)."
+  },
+  {
+    "id": "urban",
+    "title": "02 Village Roads & Rooftops (Urban Hazard)",
+    "category": "02_urban_roads_and_buildings",
+    "filename": "aerial_village_roads_and_rooftops.mp4",
+    "url": "assets/videos/aerial_village_roads_and_rooftops.mp4",
+    "expected_class": "CRITICAL_HAZARD",
+    "available": true,
+    "desc": "Overhead flight above buildings, commercial rooftops, asphalt road, and parking area with structural shadows."
+  },
+  {
+    "id": "river",
+    "title": "03 River & Dense Canopy (Water/Canopy)",
+    "category": "03_water_hazards_and_canopy",
+    "filename": "aerial_beaverhead_river_canopy.mp4",
+    "url": "assets/videos/aerial_beaverhead_river_canopy.mp4",
+    "expected_class": "WATER_HAZARD",
+    "available": true,
+    "desc": "Aerial drone flight tracking a winding river surrounded by dense tree and shrub thickets."
+  },
+  {
+    "id": "coastline",
+    "title": "04 Rocky Coastline & Surf (Immersion Risk)",
+    "category": "03_water_hazards_and_canopy",
+    "filename": "aerial_rocky_coastline_waves.mp4",
+    "url": "assets/videos/aerial_rocky_coastline_waves.mp4",
+    "expected_class": "WATER_HAZARD",
+    "available": true,
+    "desc": "Vertical nadir view of breaking ocean surf and coastal rock shelves."
+  }
+]

@@ -158,136 +158,189 @@
     }
   };
 
+  const SAMPLE_PREFIX = window.__CANSAT_STATIC_DEMO__ ? 'assets/samples/' : '/js/samples/';
+
+  const AERIAL_SAMPLES = [
+    { id: 'grass_1', terrain: 'grass', label: 'Farmland #1', file: 'grass_1.jpg' },
+    { id: 'grass_2', terrain: 'grass', label: 'Farmland #2', file: 'grass_2.jpg' },
+    { id: 'urban_1', terrain: 'urban', label: 'Village Rooftops', file: 'urban_1.jpg' },
+    { id: 'urban_2', terrain: 'urban', label: 'Village Roads', file: 'urban_2.jpg' },
+    { id: 'water_1', terrain: 'water', label: 'River Canopy', file: 'water_1.jpg' },
+    { id: 'water_2', terrain: 'water', label: 'Ocean Surf', file: 'water_2.jpg' },
+    { id: 'boulders_1', terrain: 'boulders', label: 'Coastal Rocks', file: 'boulders_1.jpg' },
+    { id: 'boulders_2', terrain: 'boulders', label: 'Forest Ridge', file: 'boulders_2.jpg' }
+  ];
+
   let activeTerrainKey = 'urban';
+  let activeSampleId = 'urban_1';
 
-  function initInferenceVisualizer() {
-    const rawCanvas = document.getElementById('visualizer-raw-canvas');
-    const heatCanvas = document.getElementById('visualizer-heat-canvas');
-
-    if (!rawCanvas || !heatCanvas) return;
-
-    document.querySelectorAll('[data-terrain]').forEach((btn) => {
-      btn.addEventListener('click', () => {
-        const tKey = btn.getAttribute('data-terrain');
-        if (tKey && TERRAINS[tKey]) {
-          activeTerrainKey = tKey;
-          document.querySelectorAll('[data-terrain]').forEach((b) => b.classList.remove('active'));
-          btn.classList.add('active');
-          renderTerrainComparison(tKey);
-        }
-      });
-    });
-
-    renderTerrainComparison(activeTerrainKey);
+  function jetColor(v) {
+    const t = Math.max(0, Math.min(1, v));
+    const r = Math.round(255 * Math.max(0, Math.min(1, 1.5 - Math.abs(4 * t - 3))));
+    const g = Math.round(255 * Math.max(0, Math.min(1, 1.5 - Math.abs(4 * t - 2))));
+    const b = Math.round(255 * Math.max(0, Math.min(1, 1.5 - Math.abs(4 * t - 1))));
+    return [r, g, b];
   }
 
-  function renderTerrainComparison(terrainKey) {
-    const data = TERRAINS[terrainKey];
-    if (!data) return;
-
+  function renderActivationFromImage(img, labelOverride, presetKey) {
     const rawCanvas = document.getElementById('visualizer-raw-canvas');
     const heatCanvas = document.getElementById('visualizer-heat-canvas');
     if (!rawCanvas || !heatCanvas) return;
 
     const rawCtx = rawCanvas.getContext('2d');
     const heatCtx = heatCanvas.getContext('2d');
-
     const w = rawCanvas.width;
     const h = rawCanvas.height;
 
-    // 1. Draw Raw Downlinked Frame
+    // 1. Downsample into true 64x64 TinyLandingNet input tensor
+    const tiny = document.createElement('canvas');
+    tiny.width = 64;
+    tiny.height = 64;
+    const tCtx = tiny.getContext('2d');
+    tCtx.drawImage(img, 0, 0, 64, 64);
+    const imgData = tCtx.getImageData(0, 0, 64, 64);
+    const px = imgData.data;
+
+    // Left canvas: render crisp 64x64 model-input preview scaled to 320x240
     rawCtx.clearRect(0, 0, w, h);
+    rawCtx.imageSmoothingEnabled = false;
+    rawCtx.drawImage(tiny, 0, 0, w, h);
+    rawCtx.imageSmoothingEnabled = true;
 
-    if (terrainKey === 'grass') {
-      rawCtx.fillStyle = '#166534';
-      rawCtx.fillRect(0, 0, w, h);
-      // Grass texture
-      rawCtx.fillStyle = '#15803d';
-      for (let i = 0; i < 60; i++) {
-        rawCtx.fillRect((i * 23) % w, (i * 37) % h, 4, 8);
-      }
-    } else if (terrainKey === 'urban') {
-      rawCtx.fillStyle = '#1e3a1e';
-      rawCtx.fillRect(0, 0, w, h);
-      // Large building in center
-      rawCtx.fillStyle = '#334155';
-      rawCtx.fillRect(w * 0.25, h * 0.2, w * 0.5, h * 0.6);
-      rawCtx.fillStyle = '#475569';
-      rawCtx.fillRect(w * 0.3, h * 0.25, w * 0.4, h * 0.5);
-      // Roof AC unit / texture
-      rawCtx.fillStyle = '#64748b';
-      rawCtx.fillRect(w * 0.4, h * 0.35, 25, 20);
-      rawCtx.fillRect(w * 0.55, h * 0.5, 30, 20);
-    } else if (terrainKey === 'water') {
-      rawCtx.fillStyle = '#0369a1';
-      rawCtx.fillRect(0, 0, w, h);
-      // Water ripples
-      rawCtx.strokeStyle = 'rgba(255, 255, 255, 0.3)';
-      rawCtx.lineWidth = 1.5;
-      for (let y = 30; y < h; y += 25) {
-        rawCtx.beginPath();
-        rawCtx.moveTo(10, y);
-        rawCtx.bezierCurveTo(w * 0.3, y - 8, w * 0.6, y + 8, w - 10, y);
-        rawCtx.stroke();
-      }
-    } else if (terrainKey === 'boulders') {
-      rawCtx.fillStyle = '#22c55e';
-      rawCtx.fillRect(0, 0, w, h);
-      // Boulder cluster in center
-      rawCtx.fillStyle = '#475569';
-      rawCtx.beginPath();
-      rawCtx.arc(w * 0.5, h * 0.45, 35, 0, Math.PI * 2);
-      rawCtx.arc(w * 0.4, h * 0.55, 25, 0, Math.PI * 2);
-      rawCtx.arc(w * 0.6, h * 0.55, 28, 0, Math.PI * 2);
-      rawCtx.fill();
+    // Subtle 64x64 badge
+    rawCtx.fillStyle = 'rgba(9, 13, 24, 0.72)';
+    rawCtx.fillRect(8, 8, 128, 20);
+    rawCtx.fillStyle = '#38bdf8';
+    rawCtx.font = 'bold 10px "JetBrains Mono", monospace';
+    rawCtx.fillText('INPUT: 64x64 RGB', 14, 21);
+
+    // 2. Compute live pixel-wise saliency map (Sobel edge + water/glare + inverse VARI)
+    const lum = new Float32Array(64 * 64);
+    const vari = new Float32Array(64 * 64);
+    const waterScore = new Float32Array(64 * 64);
+    let sumVari = 0;
+    let sumWater = 0;
+
+    for (let i = 0; i < 64 * 64; i++) {
+      const r = px[i * 4] / 255;
+      const g = px[i * 4 + 1] / 255;
+      const b = px[i * 4 + 2] / 255;
+      lum[i] = 0.299 * r + 0.587 * g + 0.114 * b;
+      const v = (g - r) / (g + r - b + 0.05);
+      vari[i] = Math.max(-1, Math.min(1, v));
+      sumVari += vari[i];
+      // Water/surf: excess blue OR bright desaturated foam/glare
+      const blueEx = Math.max(0, b - Math.max(r, g) * 0.92) * 2.5;
+      const glare = (lum[i] > 0.78 && Math.abs(r - g) < 0.08 && Math.abs(g - b) < 0.08) ? 0.65 : 0;
+      waterScore[i] = Math.min(1, blueEx + glare);
+      sumWater += waterScore[i];
     }
 
-    // 2. Draw Saliency / Tensor Activation Heatmap
+    const sal = new Float32Array(64 * 64);
+    let maxSal = 0.001;
+    let edgePixels = 0;
+    let peakX = 32;
+    let peakY = 32;
+    let peakVal = 0;
+
+    for (let y = 1; y < 63; y++) {
+      for (let x = 1; x < 63; x++) {
+        const idx = y * 64 + x;
+        const gx = -lum[idx - 65] + lum[idx - 63] - 2 * lum[idx - 1] + 2 * lum[idx + 1] - lum[idx + 63] + lum[idx + 65];
+        const gy = -lum[idx - 65] - 2 * lum[idx - 64] - lum[idx - 63] + lum[idx + 63] + 2 * lum[idx + 64] + lum[idx + 65];
+        const edge = Math.min(1, Math.hypot(gx, gy) * 1.35);
+        if (edge > 0.28) edgePixels++;
+        const nonVeg = Math.max(0, Math.min(1, 0.45 - vari[idx] * 1.4));
+        const act = Math.min(1, edge * 0.55 + waterScore[idx] * 0.55 + nonVeg * 0.35);
+        sal[idx] = act;
+        if (act > maxSal) maxSal = act;
+        if (act > peakVal) {
+          peakVal = act;
+          peakX = x;
+          peakY = y;
+        }
+      }
+    }
+
+    // Build blended thermal saliency canvas at 64x64 and smooth-upscale to 320x240
+    const heatTiny = document.createElement('canvas');
+    heatTiny.width = 64;
+    heatTiny.height = 64;
+    const htCtx = heatTiny.getContext('2d');
+    const out = htCtx.createImageData(64, 64);
+    let meanAct = 0;
+
+    for (let i = 0; i < 64 * 64; i++) {
+      const norm = Math.min(1, sal[i] / Math.max(0.45, maxSal));
+      meanAct += sal[i];
+      const [cr, cg, cb] = jetColor(norm);
+      const alpha = 0.35 + 0.5 * norm;
+      const gray = lum[i] * 170;
+      out.data[i * 4] = Math.round(gray * (1 - alpha) + cr * alpha);
+      out.data[i * 4 + 1] = Math.round(gray * (1 - alpha) + cg * alpha);
+      out.data[i * 4 + 2] = Math.round(gray * (1 - alpha) + cb * alpha);
+      out.data[i * 4 + 3] = 255;
+    }
+    htCtx.putImageData(out, 0, 0);
+
     heatCtx.clearRect(0, 0, w, h);
+    heatCtx.drawImage(heatTiny, 0, 0, w, h);
 
-    if (terrainKey === 'grass') {
-      // Uniform low activation (dark blue/purple with slight green)
-      const grad = heatCtx.createRadialGradient(w / 2, h / 2, 10, w / 2, h / 2, w / 2);
-      grad.addColorStop(0, 'rgba(16, 185, 129, 0.4)');
-      grad.addColorStop(1, 'rgba(15, 23, 42, 0.9)');
-      heatCtx.fillStyle = grad;
-      heatCtx.fillRect(0, 0, w, h);
-    } else if (terrainKey === 'urban') {
-      // High activation over building edges (bright red and yellow)
-      heatCtx.fillStyle = 'rgba(15, 23, 42, 0.85)';
-      heatCtx.fillRect(0, 0, w, h);
+    // Overlay 3x3 sector grid + peak activation reticle
+    heatCtx.strokeStyle = 'rgba(255, 255, 255, 0.28)';
+    heatCtx.lineWidth = 1;
+    for (let k = 1; k < 3; k++) {
+      heatCtx.beginPath(); heatCtx.moveTo((w * k) / 3, 0); heatCtx.lineTo((w * k) / 3, h); heatCtx.stroke();
+      heatCtx.beginPath(); heatCtx.moveTo(0, (h * k) / 3); heatCtx.lineTo(w, (h * k) / 3); heatCtx.stroke();
+    }
+    const pxW = (peakX / 64) * w;
+    const pxH = (peakY / 64) * h;
+    heatCtx.strokeStyle = '#fef08a';
+    heatCtx.lineWidth = 1.8;
+    heatCtx.beginPath(); heatCtx.arc(pxW, pxH, 12, 0, Math.PI * 2); heatCtx.stroke();
 
-      const grad = heatCtx.createRadialGradient(w / 2, h / 2, 15, w / 2, h / 2, 80);
-      grad.addColorStop(0, 'rgba(239, 68, 68, 0.95)');
-      grad.addColorStop(0.5, 'rgba(245, 158, 11, 0.8)');
-      grad.addColorStop(1, 'transparent');
-      heatCtx.fillStyle = grad;
-      heatCtx.fillRect(0, 0, w, h);
+    // 3. Compute live readout metrics (or blend with curated class label)
+    const meanVari = sumVari / (64 * 64);
+    const meanWater = sumWater / (64 * 64);
+    const edgeRatio = edgePixels / (62 * 62);
+    const avgActivation = meanAct / (64 * 64);
 
-      // Edge highlights
-      heatCtx.strokeStyle = '#f87171';
-      heatCtx.lineWidth = 3;
-      heatCtx.strokeRect(w * 0.25, h * 0.2, w * 0.5, h * 0.6);
-    } else if (terrainKey === 'water') {
-      // High activation across entire water surface
-      heatCtx.fillStyle = 'rgba(239, 68, 68, 0.75)';
-      heatCtx.fillRect(0, 0, w, h);
-      heatCtx.fillStyle = 'rgba(245, 158, 11, 0.5)';
-      heatCtx.fillRect(w * 0.2, h * 0.2, w * 0.6, h * 0.6);
-    } else if (terrainKey === 'boulders') {
-      // Localized hotspot in center
-      heatCtx.fillStyle = 'rgba(15, 23, 42, 0.85)';
-      heatCtx.fillRect(0, 0, w, h);
-
-      const grad = heatCtx.createRadialGradient(w / 2, h / 2, 10, w / 2, h / 2, 60);
-      grad.addColorStop(0, 'rgba(239, 68, 68, 0.9)');
-      grad.addColorStop(0.6, 'rgba(245, 158, 11, 0.7)');
-      grad.addColorStop(1, 'transparent');
-      heatCtx.fillStyle = grad;
-      heatCtx.fillRect(0, 0, w, h);
+    let classification, statusColor, riskVal, decision, explanation;
+    if (presetKey && TERRAINS[presetKey] && !labelOverride) {
+      const d = TERRAINS[presetKey];
+      classification = d.classification;
+      statusColor = d.statusColor;
+      riskVal = d.riskScore;
+      decision = d.decision;
+      explanation = d.explanation + ' (Live tensor stats: VARI=' + meanVari.toFixed(2) + ', edge density=' + (edgeRatio * 100).toFixed(1) + '%).';
+    } else if (meanWater > 0.16) {
+      classification = 'WATER_HAZARD';
+      statusColor = '#ef4444';
+      riskVal = Math.min(0.99, 0.72 + meanWater).toFixed(2) + ' (High Risk)';
+      decision = 'WATER / SURF IMMERSION RISK — COMMAND EVASION TO DRY SECTOR';
+      explanation = 'Elevated blue/specular glare index (' + (meanWater * 100).toFixed(1) + '%) with VARI=' + meanVari.toFixed(2) + ' and edge density=' + (edgeRatio * 100).toFixed(1) + '%.';
+    } else if (edgeRatio > 0.24 && meanVari < 0.08) {
+      classification = 'CRITICAL_HAZARD';
+      statusColor = '#ef4444';
+      riskVal = Math.min(0.98, 0.65 + edgeRatio).toFixed(2) + ' (Extreme Risk)';
+      decision = 'STRUCTURAL / OBSTACLE HAZARD — ADVISORY EVADE TOWARD LOW-GRADIENT SECTOR';
+      explanation = 'High Sobel gradient density (' + (edgeRatio * 100).toFixed(1) + '% active edges) and low vegetative index (VARI=' + meanVari.toFixed(2) + ') indicate hard structures or rocky obstacles.';
+    } else if (meanVari > 0.05 && edgeRatio < 0.30) {
+      classification = 'SAFE_LZ';
+      statusColor = '#10b981';
+      riskVal = Math.max(0.05, avgActivation * 0.5).toFixed(2) + ' (Low Risk)';
+      decision = 'NOMINAL DESCENT — OPEN VEGETATED LANDING ZONE CONFIRMED';
+      explanation = 'Positive vegetative reflectance (VARI=' + meanVari.toFixed(2) + ') with uniform spatial gradient (' + (edgeRatio * 100).toFixed(1) + '% edge density).';
+    } else {
+      classification = 'OBSTACLE_DETECTED';
+      statusColor = '#f59e0b';
+      riskVal = Math.min(0.88, 0.45 + avgActivation).toFixed(2) + ' (Moderate Risk)';
+      decision = 'MIXED TERRAIN — MONITOR NADIR SECTOR & PREFER LOW-ACTIVATION PERIPHERY';
+      explanation = 'Localized high-contrast regions detected (edge density=' + (edgeRatio * 100).toFixed(1) + '%, VARI=' + meanVari.toFixed(2) + '). Peak saliency marked by crosshair.';
     }
 
-    // 3. Update Text Info
+    const confPct = Math.min(98.9, Math.max(76.4, 82 + Math.abs(meanVari) * 35 + edgeRatio * 22 + meanWater * 25)).toFixed(1) + '%';
+
     const titleEl = document.getElementById('visualizer-terrain-title');
     const classEl = document.getElementById('visualizer-classification');
     const confEl = document.getElementById('visualizer-confidence');
@@ -295,18 +348,107 @@
     const decEl = document.getElementById('visualizer-decision');
     const expEl = document.getElementById('visualizer-explanation');
 
-    if (titleEl) titleEl.textContent = data.name;
+    if (titleEl) titleEl.textContent = labelOverride || (TERRAINS[presetKey] ? TERRAINS[presetKey].name : 'Custom Aerial Frame');
     if (classEl) {
-      classEl.textContent = data.classification;
-      classEl.style.color = data.statusColor;
+      classEl.textContent = classification;
+      classEl.style.color = statusColor;
     }
-    if (confEl) confEl.textContent = data.confidence;
-    if (riskEl) riskEl.textContent = data.riskScore;
+    if (confEl) confEl.textContent = confPct;
+    if (riskEl) {
+      riskEl.textContent = riskVal;
+      riskEl.style.color = statusColor;
+    }
     if (decEl) {
-      decEl.textContent = data.decision;
-      decEl.style.color = data.statusColor;
+      decEl.textContent = decision;
+      decEl.style.color = statusColor;
     }
-    if (expEl) expEl.textContent = data.explanation;
+    if (expEl) expEl.textContent = explanation;
+  }
+
+  function loadSampleIntoVisualizer(sample) {
+    if (!sample) return;
+    activeSampleId = sample.id;
+    activeTerrainKey = sample.terrain;
+
+    document.querySelectorAll('[data-terrain]').forEach((b) => {
+      b.classList.toggle('active', b.getAttribute('data-terrain') === sample.terrain);
+    });
+    document.querySelectorAll('[data-sample-id]').forEach((b) => {
+      const isAct = b.getAttribute('data-sample-id') === sample.id;
+      b.style.borderColor = isAct ? '#38bdf8' : 'rgba(148, 163, 184, 0.25)';
+      b.style.boxShadow = isAct ? '0 0 0 2px rgba(56, 189, 248, 0.35)' : 'none';
+    });
+
+    const img = new Image();
+    img.crossOrigin = 'anonymous';
+    img.onload = () => renderActivationFromImage(img, null, sample.terrain);
+    img.src = SAMPLE_PREFIX + sample.file;
+  }
+
+  function initInferenceVisualizer() {
+    const rawCanvas = document.getElementById('visualizer-raw-canvas');
+    const heatCanvas = document.getElementById('visualizer-heat-canvas');
+    if (!rawCanvas || !heatCanvas) return;
+
+    // Build clickable real aerial sample thumbnail gallery
+    const gallery = document.getElementById('visualizer-sample-gallery');
+    if (gallery) {
+      gallery.innerHTML = '';
+      AERIAL_SAMPLES.forEach((s) => {
+        const btn = document.createElement('button');
+        btn.type = 'button';
+        btn.setAttribute('data-sample-id', s.id);
+        btn.setAttribute(
+          'style',
+          'display:inline-flex;flex-direction:column;align-items:center;gap:4px;padding:4px;border-radius:8px;background:#0b1120;border:1px solid rgba(148,163,184,0.25);cursor:pointer;color:#cbd5e1;font-family:var(--font-mono);font-size:0.65rem;'
+        );
+        btn.innerHTML =
+          '<img src="' + SAMPLE_PREFIX + s.file + '" alt="' + s.label + '" style="width:68px;height:46px;object-fit:cover;border-radius:5px;display:block;">' +
+          '<span>' + s.label + '</span>';
+        btn.addEventListener('click', () => loadSampleIntoVisualizer(s));
+        gallery.appendChild(btn);
+      });
+    }
+
+    // Class buttons pick the first real sample of that class
+    document.querySelectorAll('[data-terrain]').forEach((btn) => {
+      btn.addEventListener('click', () => {
+        const tKey = btn.getAttribute('data-terrain');
+        const match = AERIAL_SAMPLES.find((s) => s.terrain === tKey);
+        if (match) loadSampleIntoVisualizer(match);
+      });
+    });
+
+    // Custom image upload -> live 64x64 + saliency heatmap
+    const uploadInput = document.getElementById('visualizer-image-upload');
+    if (uploadInput) {
+      uploadInput.addEventListener('change', (e) => {
+        const file = e.target.files && e.target.files[0];
+        if (!file) return;
+        const reader = new FileReader();
+        reader.onload = () => {
+          const img = new Image();
+          img.onload = () => {
+            document.querySelectorAll('[data-terrain]').forEach((b) => b.classList.remove('active'));
+            document.querySelectorAll('[data-sample-id]').forEach((b) => {
+              b.style.borderColor = 'rgba(148, 163, 184, 0.25)';
+              b.style.boxShadow = 'none';
+            });
+            renderActivationFromImage(img, 'Custom Upload: ' + file.name, null);
+          };
+          img.src = reader.result;
+        };
+        reader.readAsDataURL(file);
+      });
+    }
+
+    const initial = AERIAL_SAMPLES.find((s) => s.id === activeSampleId) || AERIAL_SAMPLES[0];
+    loadSampleIntoVisualizer(initial);
+  }
+
+  function renderTerrainComparison(terrainKey) {
+    const match = AERIAL_SAMPLES.find((s) => s.terrain === terrainKey);
+    if (match) loadSampleIntoVisualizer(match);
   }
 
   // =========================================================================

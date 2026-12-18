@@ -215,30 +215,39 @@
     return nativeFetch(input, init);
   };
 
-  // 3. Inject subtle, non-sticky Static Replay Mode bar at top of body (scrolls away naturally)
+  // 3. Inject subtle, dismissible bottom-right floating pill (never touches top navbar)
   function injectBanner() {
-    if (document.getElementById("cansat-static-demo-bar")) return;
-    const bar = document.createElement("div");
-    bar.id = "cansat-static-demo-bar";
-    bar.setAttribute(
+    if (document.getElementById("cansat-static-demo-pill")) return;
+    const pill = document.createElement("div");
+    pill.id = "cansat-static-demo-pill";
+    pill.setAttribute(
       "style",
       [
-        "position:relative", "z-index:10",
-        "display:flex", "align-items:center", "justify-content:center", "gap:10px", "flex-wrap:wrap",
-        "padding:5px 12px", "background:#090d18",
-        "border-bottom:1px solid rgba(56,189,248,0.22)",
-        "font-family:ui-monospace,SFMono-Regular,Menlo,monospace", "font-size:11.5px", "color:#cbd5e1",
+        "position:fixed", "bottom:16px", "right:16px", "z-index:9999",
+        "display:inline-flex", "align-items:center", "gap:8px",
+        "padding:7px 12px", "border-radius:9999px",
+        "background:rgba(9,13,24,0.92)", "backdrop-filter:blur(10px)",
+        "border:1px solid rgba(56,189,248,0.35)",
+        "box-shadow:0 8px 24px rgba(0,0,0,0.45)",
+        "font-family:ui-monospace,SFMono-Regular,Menlo,monospace", "font-size:11.5px", "color:#e2e8f0",
       ].join(";")
     );
-    bar.innerHTML =
-      '<span style="display:inline-flex;align-items:center;gap:6px;color:#38bdf8;font-weight:600;">' +
+    pill.innerHTML =
       '<span style="width:7px;height:7px;border-radius:50%;background:#38bdf8;display:inline-block;"></span>' +
-      "Interactive Flight Replay Mode (Static Demo)</span>" +
-      '<span style="opacity:0.5;">|</span>' +
+      '<span style="color:#38bdf8;font-weight:600;">Static Demo</span>' +
+      '<span style="opacity:0.45;">|</span>' +
       '<a href="' + REPO_URL + '" target="_blank" rel="noopener noreferrer" ' +
-      'style="color:#e2e8f0;text-decoration:none;border-bottom:1px dashed rgba(226,232,240,0.45);">' +
-      "Full Local &amp; ESP32 Hardware Setup on GitHub &rarr;</a>";
-    document.body.insertBefore(bar, document.body.firstChild);
+      'style="color:#f8fafc;text-decoration:none;border-bottom:1px dashed rgba(248,250,252,0.45);">' +
+      "Full ESP32 Repo &rarr;</a>" +
+      '<button type="button" aria-label="Dismiss static demo badge" ' +
+      'style="background:transparent;border:none;color:#94a3b8;cursor:pointer;font-size:14px;line-height:1;padding:0 2px;margin-left:2px;">&times;</button>';
+    const closeBtn = pill.querySelector("button");
+    if (closeBtn) {
+      closeBtn.addEventListener("click", function () {
+        pill.remove();
+      });
+    }
+    document.body.appendChild(pill);
   }
 
   if (document.readyState === "loading") {
