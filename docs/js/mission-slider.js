@@ -141,36 +141,80 @@
     renderSimulatedCamera(phase);
   }
 
-  let nadirVideo = null;
-  let nadirVideoReady = false;
+  const IS_STATIC_DEMO = Boolean(window.__CANSAT_STATIC_DEMO__);
+  const SAMPLE_DIR = IS_STATIC_DEMO ? 'assets/samples/' : '/js/samples/';
+
+  // Preload real aerial sample frames for static/animated phases
+  const phaseImages = {};
+  ['grass_1.jpg', 'grass_2.jpg', 'water_1.jpg', 'boulders_2.jpg', 'urban_1.jpg'].forEach((fname) => {
+    const img = new Image();
+    img.crossOrigin = 'anonymous';
+    img.onload = () => {
+      if (currentPhase) renderSimulatedCamera(currentPhase);
+    };
+    img.src = SAMPLE_DIR + fname;
+    phaseImages[fname] = img;
+  });
+
+  // Preload real looping aerial videos for Descent (Phase 4) and TinyML (Phase 5)
+  const phaseVideos = {};
   let currentPhase = null;
   let nadirRafId = null;
 
-  function initNadirVideo() {
-    if (nadirVideo) return;
-    const isStaticDemo = Boolean(window.__CANSAT_STATIC_DEMO__);
-    const src = isStaticDemo
-      ? 'assets/videos/aerial_rocky_coastline_waves.mp4'
-      : '/tinyml_test_videos/03_water_hazards_and_canopy/aerial_rocky_coastline_waves.mp4';
-    nadirVideo = document.createElement('video');
-    nadirVideo.src = src;
-    nadirVideo.muted = true;
-    nadirVideo.loop = true;
-    nadirVideo.playsInline = true;
-    nadirVideo.setAttribute('playsinline', '');
-    nadirVideo.setAttribute('muted', '');
-    nadirVideo.addEventListener('loadeddata', () => {
-      nadirVideoReady = true;
-      nadirVideo.play().catch(() => {});
+  function makeLoopVideo(src) {
+    const v = document.createElement('video');
+    v.src = src;
+    v.muted = true;
+    v.loop = true;
+    v.playsInline = true;
+    v.setAttribute('playsinline', '');
+    v.setAttribute('muted', '');
+    v.addEventListener('loadeddata', () => {
+      v.play().catch(() => {});
       if (currentPhase) renderSimulatedCamera(currentPhase);
     });
-    nadirVideo.load();
+    v.load();
+    return v;
   }
 
-  function startVideoRedrawLoop() {
+  function initNadirVideos() {
+    if (phaseVideos.descent) return;
+    const descentSrc = IS_STATIC_DEMO
+      ? 'assets/videos/aerial_hemp_field_descent.mp4'
+      : '/tinyml_test_videos/03_water_hazards_and_canopy/aerial_rocky_coastline_waves.mp4';
+    const tinymlSrc = IS_STATIC_DEMO
+      ? 'assets/videos/aerial_village_roads_and_rooftops.mp4'
+      : '/tinyml_test_videos/03_water_hazards_and_canopy/aerial_rocky_coastline_waves.mp4';
+    phaseVideos.descent = makeLoopVideo(descentSrc);
+    phaseVideos.tinyml = makeLoopVideo(tinymlSrc);
+  }
+
+  function drawCover(source, w, h, zoom, rotRad) {
+    const sw = source.videoWidth || source.naturalWidth || w;
+    const sh = source.videoHeight || source.naturalHeight || h;
+    const scale = Math.max(w / sw, h / sh) * (zoom || 1);
+    const dw = sw * scale;
+    const dh = sh * scale;
+    ctx.save();
+    ctx.translate(w / 2, h / 2);
+    if (rotRad) ctx.rotate(rotRad);
+    ctx.drawImage(source, -dw / 2, -dh / 2, dw, dh);
+    ctx.restore();
+  }
+
+  function drawBottomHudBar(w, h, text, color) {
+    ctx.fillStyle = 'rgba(7, 10, 19, 0.78)';
+    ctx.fillRect(0, h - 24, w, 24);
+    ctx.fillStyle = color || '#e2e8f0';
+    ctx.font = 'bold 10px "JetBrains Mono", monospace';
+    ctx.fillText(text, 10, h - 8);
+  }
+
+  function startNadirAnimLoop() {
     if (nadirRafId) return;
     function tick() {
-      if (currentPhase && (currentPhase.cameraState === 'DISTANT_TERRAIN' || currentPhase.cameraState === 'TINYML_ACTIVE_GRID')) {
+      const st = currentPhase && currentPhase.cameraState;
+      if (st === 'TUMBLE_HORIZON' || st === 'DISTANT_TERRAIN' || st === 'TINYML_ACTIVE_GRID' || st === 'GROUND_TOUCHDOWN') {
         renderSimulatedCamera(currentPhase);
         nadirRafId = requestAnimationFrame(tick);
       } else {
@@ -183,146 +227,136 @@
   function renderSimulatedCamera(phase) {
     if (!ctx) return;
     currentPhase = phase;
-    initNadirVideo();
+    initNadirVideos();
 
     const w = cameraCanvas.width;
     const h = cameraCanvas.height;
+    const nowSec = performance.now() / 1000;
 
     ctx.clearRect(0, 0, w, h);
 
     if (phase.cameraState === 'LAUNCH_PAD') {
-      // High-contrast avionics pre-flight diagnostic reticle
-      const grad = ctx.createRadialGradient(w / 2, h / 2, 10, w / 2, h / 2, w * 0.65);
-      grad.addColorStop(0, '#0f172a');
-      grad.addColorStop(1, '#020617');
-      ctx.fillStyle = grad;
-      ctx.fillRect(0, 0, w, h);
+      // 01 Pad/Ascent: real low-altitude ground frame + standby crosshair HUD
+      const img = phaseImages['grass_1.jpg'];
+      if (img && img.complete && img.naturalWidth) {
+        drawCover(img, w, h, 1.05, 0);
+        ctx.fillStyle = 'rgba(2, 6, 23, 0.52)';
+        ctx.fillRect(0, 0, w, h);
+      } else {
+        ctx.fillStyle = '#090d16';
+        ctx.fillRect(0, 0, w, h);
+      }
 
       ctx.strokeStyle = 'rgba(56, 189, 248, 0.25)';
       ctx.lineWidth = 1;
       for (let x = 40; x < w; x += 40) {
-        ctx.beginPath(); ctx.moveTo(x, 22); ctx.lineTo(x, h); ctx.stroke();
+        ctx.beginPath(); ctx.moveTo(x, 22); ctx.lineTo(x, h - 24); ctx.stroke();
       }
-      for (let y = 42; y < h; y += 40) {
+      for (let y = 42; y < h - 24; y += 40) {
         ctx.beginPath(); ctx.moveTo(0, y); ctx.lineTo(w, y); ctx.stroke();
       }
       ctx.strokeStyle = '#38bdf8';
-      ctx.lineWidth = 1.5;
-      ctx.beginPath(); ctx.arc(w / 2, h / 2 + 8, 42, 0, Math.PI * 2); ctx.stroke();
+      ctx.lineWidth = 1.6;
+      ctx.beginPath(); ctx.arc(w / 2, h / 2, 38, 0, Math.PI * 2); ctx.stroke();
       ctx.beginPath();
-      ctx.moveTo(w / 2 - 58, h / 2 + 8); ctx.lineTo(w / 2 + 58, h / 2 + 8);
-      ctx.moveTo(w / 2, h / 2 - 48); ctx.lineTo(w / 2, h / 2 + 64);
+      ctx.moveTo(w / 2 - 54, h / 2); ctx.lineTo(w / 2 + 54, h / 2);
+      ctx.moveTo(w / 2, h / 2 - 54); ctx.lineTo(w / 2, h / 2 + 54);
       ctx.stroke();
 
-      ctx.fillStyle = '#38bdf8';
-      ctx.font = 'bold 11px "JetBrains Mono", monospace';
-      ctx.fillText('PAD STANDBY // OV3660 READY', 14, h - 32);
-      ctx.fillStyle = '#94a3b8';
-      ctx.font = '10px "JetBrains Mono", monospace';
-      ctx.fillText('BARO TARE: 0.0m | IMU LOCK: OK | TINYML: ARMED', 14, h - 14);
+      drawBottomHudBar(w, h, 'PAD STANDBY // OV3660 READY | BARO TARE: 0.0m | IMU LOCK: OK', '#38bdf8');
     } else if (phase.cameraState === 'APOGEE_CLOUDS') {
-      // High altitude sky & clouds
-      const grad = ctx.createLinearGradient(0, 0, 0, h);
-      grad.addColorStop(0, '#082f49');
-      grad.addColorStop(0.55, '#0284c7');
-      grad.addColorStop(1, '#bae6fd');
-      ctx.fillStyle = grad;
-      ctx.fillRect(0, 0, w, h);
+      // 02 Apogee: wide high-altitude aerial frame with subtle atmospheric haze
+      const img = phaseImages['water_1.jpg'];
+      if (img && img.complete && img.naturalWidth) {
+        drawCover(img, w, h, 1.0, 0);
+        const haze = ctx.createLinearGradient(0, 0, 0, h);
+        haze.addColorStop(0, 'rgba(14, 165, 233, 0.36)');
+        haze.addColorStop(0.6, 'rgba(186, 230, 253, 0.22)');
+        haze.addColorStop(1, 'rgba(15, 23, 42, 0.35)');
+        ctx.fillStyle = haze;
+        ctx.fillRect(0, 0, w, h);
+      } else {
+        ctx.fillStyle = '#0c4a6e';
+        ctx.fillRect(0, 0, w, h);
+      }
 
-      ctx.fillStyle = 'rgba(255, 255, 255, 0.72)';
+      // Horizon pitch ladder
+      ctx.strokeStyle = 'rgba(255, 255, 255, 0.7)';
+      ctx.lineWidth = 1.2;
       ctx.beginPath();
-      ctx.arc(w * 0.25, h * 0.76, 44, 0, Math.PI * 2);
-      ctx.arc(w * 0.48, h * 0.80, 60, 0, Math.PI * 2);
-      ctx.arc(w * 0.72, h * 0.74, 48, 0, Math.PI * 2);
-      ctx.fill();
+      ctx.moveTo(w * 0.22, h * 0.5); ctx.lineTo(w * 0.42, h * 0.5);
+      ctx.moveTo(w * 0.58, h * 0.5); ctx.lineTo(w * 0.78, h * 0.5);
+      ctx.moveTo(w * 0.34, h * 0.38); ctx.lineTo(w * 0.66, h * 0.38);
+      ctx.moveTo(w * 0.34, h * 0.62); ctx.lineTo(w * 0.66, h * 0.62);
+      ctx.stroke();
 
-      ctx.strokeStyle = 'rgba(255,255,255,0.6)';
-      ctx.lineWidth = 1;
-      ctx.beginPath(); ctx.moveTo(w * 0.2, h * 0.48); ctx.lineTo(w * 0.8, h * 0.48); ctx.stroke();
-      ctx.fillStyle = '#0f172a';
-      ctx.font = 'bold 10px "JetBrains Mono", monospace';
-      ctx.fillText('APOGEE HORIZON // 800m AGL', 14, h - 14);
+      drawBottomHudBar(w, h, 'APOGEE HORIZON // 800m AGL | WIDE NADIR LOCK', '#bae6fd');
     } else if (phase.cameraState === 'TUMBLE_HORIZON') {
-      // Tumbled horizon with roll indicator
+      // 03 Separation: live rotating real aerial frame simulating aerodynamic tumble
+      const img = phaseImages['boulders_2.jpg'];
+      const angle = Math.sin(nowSec * 2.2) * 0.42 + 0.28;
+      if (img && img.complete && img.naturalWidth) {
+        drawCover(img, w, h, 1.48, angle);
+        ctx.fillStyle = 'rgba(15, 23, 42, 0.22)';
+        ctx.fillRect(0, 0, w, h);
+      } else {
+        ctx.fillStyle = '#1e293b';
+        ctx.fillRect(0, 0, w, h);
+      }
       ctx.save();
       ctx.translate(w / 2, h / 2);
-      ctx.rotate(0.45);
-      ctx.fillStyle = '#1e293b';
-      ctx.fillRect(-w, 0, w * 2, h);
-      ctx.fillStyle = '#0ea5e9';
-      ctx.fillRect(-w, -h, w * 2, h);
+      ctx.rotate(angle);
       ctx.strokeStyle = '#f59e0b';
       ctx.lineWidth = 2;
-      ctx.beginPath(); ctx.moveTo(-w, 0); ctx.lineTo(w, 0); ctx.stroke();
+      ctx.beginPath(); ctx.moveTo(-w * 0.45, 0); ctx.lineTo(w * 0.45, 0); ctx.stroke();
       ctx.restore();
-      ctx.fillStyle = '#fbbf24';
-      ctx.font = 'bold 11px "JetBrains Mono", monospace';
-      ctx.fillText('SEPARATION TUMBLE // GYRO > 180 deg/s', 14, h - 14);
+
+      drawBottomHudBar(w, h, 'SEPARATION TUMBLE // GYRO > 180 deg/s | ROLL ATTITUDE UNSTABLE', '#fbbf24');
+      startNadirAnimLoop();
     } else if (phase.cameraState === 'DISTANT_TERRAIN') {
-      if (nadirVideoReady && nadirVideo && nadirVideo.readyState >= 2) {
-        ctx.drawImage(nadirVideo, 0, 0, w, h);
-        ctx.fillStyle = 'rgba(2, 6, 23, 0.22)';
-        ctx.fillRect(0, 0, w, h);
-        startVideoRedrawLoop();
-      } else {
-        ctx.fillStyle = '#14331d';
-        ctx.fillRect(0, 0, w, h);
-        ctx.fillStyle = '#1f5130';
-        ctx.fillRect(w * 0.15, h * 0.2, w * 0.65, h * 0.55);
-        ctx.fillStyle = '#475569';
-        ctx.fillRect(w * 0.52, h * 0.1, 16, h * 0.85);
+      // 04 Descent: live looping aerial descent video clip
+      const vid = phaseVideos.descent;
+      const fallback = phaseImages['grass_1.jpg'];
+      if (vid && vid.readyState >= 2) {
+        drawCover(vid, w, h, 1.0, 0);
+      } else if (fallback && fallback.complete && fallback.naturalWidth) {
+        drawCover(fallback, w, h, 1.0, 0);
       }
-      ctx.strokeStyle = 'rgba(56, 189, 248, 0.65)';
+      ctx.strokeStyle = 'rgba(56, 189, 248, 0.75)';
       ctx.lineWidth = 1.5;
-      ctx.strokeRect(w * 0.35, h * 0.3, w * 0.3, h * 0.4);
-      ctx.fillStyle = '#e2e8f0';
-      ctx.font = 'bold 10px "JetBrains Mono", monospace';
-      ctx.fillText('NADIR LOCK // CHUTE STABILIZED', 14, h - 14);
+      ctx.strokeRect(w * 0.34, h * 0.28, w * 0.32, h * 0.42);
+      drawBottomHudBar(w, h, 'NADIR LOCK // CHUTE STABILIZED | LIVE AERIAL DESCENT', '#38bdf8');
+      startNadirAnimLoop();
     } else if (phase.cameraState === 'TINYML_ACTIVE_GRID') {
-      if (nadirVideoReady && nadirVideo && nadirVideo.readyState >= 2) {
-        ctx.drawImage(nadirVideo, 0, 0, w, h);
-        startVideoRedrawLoop();
-      } else {
-        ctx.fillStyle = '#166534';
-        ctx.fillRect(0, 0, w, h);
-        ctx.fillStyle = '#334155';
-        ctx.fillRect(w * 0.3, h * 0.25, w * 0.4, h * 0.5);
-        ctx.fillStyle = '#475569';
-        ctx.fillRect(w * 0.35, h * 0.3, w * 0.3, h * 0.4);
+      // 05 TinyML: live looping urban aerial video + 3x3 spatial hazard grid overlay
+      const vid = phaseVideos.tinyml;
+      const fallback = phaseImages['urban_1.jpg'];
+      if (vid && vid.readyState >= 2) {
+        drawCover(vid, w, h, 1.0, 0);
+      } else if (fallback && fallback.complete && fallback.naturalWidth) {
+        drawCover(fallback, w, h, 1.0, 0);
       }
 
-      // Overlay 3x3 Spatial Hazard Grid
       const cellW = w / 3;
       const cellH = h / 3;
-      ctx.strokeStyle = 'rgba(0, 229, 255, 0.55)';
+      ctx.strokeStyle = 'rgba(0, 229, 255, 0.65)';
       ctx.lineWidth = 1;
-
       for (let i = 1; i < 3; i++) {
-        ctx.beginPath();
-        ctx.moveTo(i * cellW, 0);
-        ctx.lineTo(i * cellW, h);
-        ctx.stroke();
-
-        ctx.beginPath();
-        ctx.moveTo(0, i * cellH);
-        ctx.lineTo(w, i * cellH);
-        ctx.stroke();
+        ctx.beginPath(); ctx.moveTo(i * cellW, 22); ctx.lineTo(i * cellW, h - 24); ctx.stroke();
+        ctx.beginPath(); ctx.moveTo(0, i * cellH); ctx.lineTo(w, i * cellH); ctx.stroke();
       }
 
-      // Highlight Center Sector [1,1] as CRITICAL_HAZARD
-      ctx.fillStyle = 'rgba(239, 68, 68, 0.45)';
+      ctx.fillStyle = 'rgba(239, 68, 68, 0.44)';
       ctx.fillRect(cellW, cellH, cellW, cellH);
       ctx.fillStyle = '#fecaca';
       ctx.font = 'bold 10px "JetBrains Mono", monospace';
-      ctx.fillText('HAZARD', cellW + 15, cellH + 35);
+      ctx.fillText('HAZARD', cellW + 15, cellH + 34);
 
-      // Highlight Right Sector [1,2] as SAFE_LZ
       ctx.fillStyle = 'rgba(16, 185, 129, 0.38)';
       ctx.fillRect(cellW * 2, cellH, cellW, cellH);
       ctx.fillStyle = '#a7f3d0';
-      ctx.fillText('SAFE LZ', cellW * 2 + 15, cellH + 35);
+      ctx.fillText('SAFE LZ', cellW * 2 + 15, cellH + 34);
 
-      // Evasion Arrow pointing right
       ctx.strokeStyle = '#00e5ff';
       ctx.lineWidth = 3;
       ctx.beginPath();
@@ -335,22 +369,30 @@
 
       ctx.fillStyle = '#00e5ff';
       ctx.font = 'bold 11px "JetBrains Mono", monospace';
-      ctx.fillText('EVADE 090 deg', w * 0.55, h * 0.4);
+      ctx.fillText('EVADE 090 deg', w * 0.54, h * 0.42);
+
+      drawBottomHudBar(w, h, 'TINYLANDINGNET INT8 ACTIVE // 3x3 HAZARD GRID | EVADE 090 DEG', '#00e5ff');
+      startNadirAnimLoop();
     } else if (phase.cameraState === 'GROUND_TOUCHDOWN') {
-      ctx.fillStyle = '#14532d';
-      ctx.fillRect(0, 0, w, h);
-      ctx.fillStyle = '#166534';
-      for (let i = 0; i < 40; i++) {
-        const x = (i * 23) % w;
-        const y = 24 + ((i * 31) % (h - 30));
-        ctx.fillRect(x, y, 8, 14);
+      // 06 Touchdown: zoomed-in real grassland frame + pulsing beacon ring
+      const img = phaseImages['grass_2.jpg'];
+      if (img && img.complete && img.naturalWidth) {
+        drawCover(img, w, h, 1.65, 0);
+        ctx.fillStyle = 'rgba(6, 78, 59, 0.22)';
+        ctx.fillRect(0, 0, w, h);
+      } else {
+        ctx.fillStyle = '#14532d';
+        ctx.fillRect(0, 0, w, h);
       }
+      const pulse = 22 + Math.sin(nowSec * 4) * 8;
       ctx.strokeStyle = '#10b981';
-      ctx.lineWidth = 2;
-      ctx.beginPath(); ctx.arc(w / 2, h / 2 + 8, 28, 0, Math.PI * 2); ctx.stroke();
-      ctx.fillStyle = '#86efac';
-      ctx.font = 'bold 11px "JetBrains Mono", monospace';
-      ctx.fillText('TOUCHDOWN CONFIRMED // SAFE LZ // BEACON TX', 14, h - 14);
+      ctx.lineWidth = 2.2;
+      ctx.beginPath(); ctx.arc(w / 2, h / 2, pulse, 0, Math.PI * 2); ctx.stroke();
+      ctx.fillStyle = '#10b981';
+      ctx.beginPath(); ctx.arc(w / 2, h / 2, 4, 0, Math.PI * 2); ctx.fill();
+
+      drawBottomHudBar(w, h, 'TOUCHDOWN CONFIRMED // SAFE LZ // BEACON TX', '#86efac');
+      startNadirAnimLoop();
     }
 
     // Top HUD bar on camera
