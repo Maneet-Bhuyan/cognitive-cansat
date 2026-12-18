@@ -180,7 +180,7 @@
   function initNadirVideos() {
     if (phaseVideos.descent) return;
     const descentSrc = IS_STATIC_DEMO
-      ? 'assets/videos/aerial_hemp_field_descent.mp4'
+      ? 'assets/videos/aerial_rocky_coastline_waves.mp4'
       : '/tinyml_test_videos/03_water_hazards_and_canopy/aerial_rocky_coastline_waves.mp4';
     const tinymlSrc = IS_STATIC_DEMO
       ? 'assets/videos/aerial_village_roads_and_rooftops.mp4'
@@ -314,19 +314,26 @@
       drawBottomHudBar(w, h, 'SEPARATION TUMBLE // GYRO > 180 deg/s | ROLL ATTITUDE UNSTABLE', '#fbbf24');
       startNadirAnimLoop();
     } else if (phase.cameraState === 'DISTANT_TERRAIN') {
-      // 04 Descent: live looping aerial descent video clip
       const vid = phaseVideos.descent;
-      const fallback = phaseImages['grass_1.jpg'];
       if (vid && vid.readyState >= 2) {
-        drawCover(vid, w, h, 1.0, 0);
-      } else if (fallback && fallback.complete && fallback.naturalWidth) {
-        drawCover(fallback, w, h, 1.0, 0);
+        ctx.drawImage(vid, 0, 0, w, h);
+        ctx.fillStyle = 'rgba(2, 6, 23, 0.22)';
+        ctx.fillRect(0, 0, w, h);
+        startNadirAnimLoop();
+      } else {
+        ctx.fillStyle = '#14331d';
+        ctx.fillRect(0, 0, w, h);
+        ctx.fillStyle = '#1f5130';
+        ctx.fillRect(w * 0.15, h * 0.2, w * 0.65, h * 0.55);
+        ctx.fillStyle = '#475569';
+        ctx.fillRect(w * 0.52, h * 0.1, 16, h * 0.85);
       }
-      ctx.strokeStyle = 'rgba(56, 189, 248, 0.75)';
+      ctx.strokeStyle = 'rgba(56, 189, 248, 0.65)';
       ctx.lineWidth = 1.5;
-      ctx.strokeRect(w * 0.34, h * 0.28, w * 0.32, h * 0.42);
-      drawBottomHudBar(w, h, 'NADIR LOCK // CHUTE STABILIZED | LIVE AERIAL DESCENT', '#38bdf8');
-      startNadirAnimLoop();
+      ctx.strokeRect(w * 0.35, h * 0.3, w * 0.3, h * 0.4);
+      ctx.fillStyle = '#e2e8f0';
+      ctx.font = 'bold 10px "JetBrains Mono", monospace';
+      ctx.fillText('NADIR LOCK // CHUTE STABILIZED', 14, h - 14);
     } else if (phase.cameraState === 'TINYML_ACTIVE_GRID') {
       // 05 TinyML: live looping urban aerial video + 3x3 spatial hazard grid overlay
       const vid = phaseVideos.tinyml;
