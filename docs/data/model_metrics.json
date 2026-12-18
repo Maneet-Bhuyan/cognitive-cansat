@@ -1,0 +1,305 @@
+{
+  "dataset_total_samples": 3536,
+  "flight_phase_classifier": {
+    "algorithm": "RandomForestClassifier",
+    "test_accuracy": 0.9796380090497737,
+    "classification_report": {
+      "APOGEE_BURST": {
+        "precision": 0.75,
+        "recall": 0.5,
+        "f1-score": 0.6,
+        "support": 12.0
+      },
+      "BALLOON_ASCENT": {
+        "precision": 0.9922879177377892,
+        "recall": 0.9974160206718347,
+        "f1-score": 0.9948453608247423,
+        "support": 387.0
+      },
+      "PAD_IDLE": {
+        "precision": 0.96875,
+        "recall": 0.93,
+        "f1-score": 0.9489795918367347,
+        "support": 100.0
+      },
+      "PARACHUTE_DESCENT": {
+        "precision": 0.9899328859060402,
+        "recall": 0.9966216216216216,
+        "f1-score": 0.9932659932659933,
+        "support": 296.0
+      },
+      "TOUCHDOWN_RECOVERY": {
+        "precision": 0.9247311827956989,
+        "recall": 0.9662921348314607,
+        "f1-score": 0.945054945054945,
+        "support": 89.0
+      },
+      "accuracy": 0.9796380090497737,
+      "macro avg": {
+        "precision": 0.9251403972879055,
+        "recall": 0.8780659554249833,
+        "f1-score": 0.8964291781964832,
+        "support": 884.0
+      },
+      "weighted avg": {
+        "precision": 0.9787461919248072,
+        "recall": 0.9796380090497737,
+        "f1-score": 0.9787553596600372,
+        "support": 884.0
+      }
+    },
+    "classes": [
+      "APOGEE_BURST",
+      "BALLOON_ASCENT",
+      "PAD_IDLE",
+      "PARACHUTE_DESCENT",
+      "TOUCHDOWN_RECOVERY"
+    ],
+    "feature_importances": {
+      "altitude": 0.13914400889004516,
+      "vSpd": 0.1937272043009629,
+      "pressure": 0.07764892546244866,
+      "temp": 0.08938571699115365,
+      "humidity": 0.05388678144447223,
+      "ax": 0.015705425517451035,
+      "ay": 0.01163890456983264,
+      "az": 0.028954853407098066,
+      "accelMag": 0.024623746925088844,
+      "gx": 0.012225078435750074,
+      "gy": 0.014839328562451634,
+      "gz": 0.009099179942243305,
+      "gyroMag": 0.028878410173033536,
+      "batteryVoltage": 0.09209048007161859,
+      "dAlt_pad": 0.08990161252577435,
+      "dTemp_pad": 0.04155008663640262,
+      "dPress_pad": 0.07670025614417271
+    }
+  },
+  "anomaly_detector": {
+    "algorithm": "PyOD.IForest",
+    "nominal_samples_trained": 1883,
+    "contamination_threshold": 0.06,
+    "raw_score_min": -0.14014798259874656,
+    "raw_score_max": 0.24587190643652468
+  },
+  "apogee_regressor": {
+    "algorithm": "GradientBoostingRegressor",
+    "r2_score": 0.9753143080325758,
+    "rmse_meters": 52.529637143666875
+  },
+  "sensor_calibrator": {
+    "model_type": "ExtraTreesRegressor (Scale-Invariant Residual f_ET)",
+    "features": [
+      "raw_altitude",
+      "pressure",
+      "temp",
+      "humidity",
+      "ax",
+      "ay",
+      "az",
+      "accelMag",
+      "gx",
+      "gy",
+      "gz",
+      "gyroMag",
+      "vSpd_raw"
+    ],
+    "residual_features": [
+      "pressure",
+      "temp",
+      "humidity",
+      "ax",
+      "ay",
+      "az",
+      "accelMag",
+      "gx",
+      "gy",
+      "gz",
+      "gyroMag",
+      "vSpd_raw",
+      "dynamic_pressure_proxy"
+    ],
+    "targets": [
+      "calibrated_altitude",
+      "calibrated_vspd"
+    ],
+    "altitude_r2": 1.0,
+    "altitude_rmse_m": 0.962,
+    "altitude_mae_m": 0.767,
+    "vspd_r2": 0.9915,
+    "vspd_rmse_mps": 0.451,
+    "vspd_mae_mps": 0.352
+  },
+  "tinyml_landing_safety_model": {
+    "architecture": "TinyLandingNet (Depthwise Separable CNN)",
+    "parameter_count": 6996,
+    "input_resolution": "64x64 RGB",
+    "device_trained_on": "CUDA",
+    "test_accuracy_pct": 93.04,
+    "macro_f1_pct": 93.21,
+    "classes": [
+      "SAFE_LZ",
+      "OBSTACLE_CANOPY",
+      "CRITICAL_HAZARD",
+      "WATER_HAZARD"
+    ],
+    "class_metrics": {
+      "SAFE_LZ": {
+        "precision": 0.931,
+        "recall": 0.9316,
+        "f1_score": 0.9313,
+        "support": 1608
+      },
+      "OBSTACLE_CANOPY": {
+        "precision": 0.9474,
+        "recall": 0.9774,
+        "f1_score": 0.9621,
+        "support": 442
+      },
+      "CRITICAL_HAZARD": {
+        "precision": 0.9408,
+        "recall": 0.9393,
+        "f1_score": 0.9401,
+        "support": 1219
+      },
+      "WATER_HAZARD": {
+        "precision": 0.9023,
+        "recall": 0.8873,
+        "f1_score": 0.8948,
+        "support": 781
+      }
+    },
+    "confusion_matrix": [
+      [
+        1498,
+        20,
+        41,
+        49
+      ],
+      [
+        6,
+        432,
+        0,
+        4
+      ],
+      [
+        51,
+        1,
+        1145,
+        22
+      ],
+      [
+        54,
+        3,
+        31,
+        693
+      ]
+    ],
+    "last_trained_timestamp": "2026-09-18T15:28:41Z"
+  },
+  "inference_benchmarks": {
+    "ground_onnx_runtime": {
+      "engine": "ONNX Runtime (CPUExecutionProvider)",
+      "iterations": 200,
+      "mean_latency_ms": 0.055,
+      "median_latency_ms": 0.054,
+      "p95_latency_ms": 0.062,
+      "p99_latency_ms": 0.068,
+      "min_latency_ms": 0.05,
+      "max_latency_ms": 0.079,
+      "fps_throughput": 18073.2,
+      "target_satisfied": true
+    },
+    "ground_gpu_pytorch": {
+      "device": "NVIDIA GeForce RTX 4060 Laptop GPU",
+      "iterations": 200,
+      "mean_latency_ms": 0.614,
+      "median_latency_ms": 0.579,
+      "p95_latency_ms": 0.824,
+      "min_latency_ms": 0.475,
+      "fps_throughput": 1627.9,
+      "target_satisfied": true
+    },
+    "edge_esp32_budget": {
+      "target_hardware": "AI-Thinker ESP32-CAM (Xtensa LX6 @ 240 MHz, 520 KB SRAM)",
+      "total_macs": 783360,
+      "mflops": 1.567,
+      "int8_parameter_count": 7320,
+      "model_data_h_size_bytes": 52937,
+      "flash_rom_footprint_kb": 7.15,
+      "rom_target_threshold_kb": 25.0,
+      "estimated_edge_latency_ms": 16.3,
+      "latency_target_threshold_ms": 150.0,
+      "edge_budget_satisfied": true
+    },
+    "spatial_3x3_grid": {
+      "input_frame_resolution": "320x240 (QVGA)",
+      "sectors_evaluated": 9,
+      "device": "CUDA",
+      "mean_grid_latency_ms": 4.23,
+      "fps_rate": 236.6,
+      "sample_escape_vector": {
+        "dx": -1,
+        "dy": 1,
+        "heading_deg": 315.0,
+        "requires_evasion": true
+      },
+      "sample_safest_sector": {
+        "row": 0,
+        "col": 0,
+        "score": -0.566457986831665
+      },
+      "target_satisfied": true
+    },
+    "timestamp": "2026-09-18T18:20:45Z"
+  },
+  "touchdown_prognostics": {
+    "algorithm": "GradientBoostingRegressor (Quantile Loss) + RandomForestClassifier",
+    "dataset_descent_samples": 1221,
+    "r2_score": 0.9891,
+    "rmse_seconds": 3.89,
+    "mae_seconds": 2.15,
+    "naive_physics_baseline_rmse": 57.1,
+    "error_reduction_pct": 93.2,
+    "uncertainty_80pct_coverage_picp": 68.16,
+    "regime_classification_accuracy": 98.78,
+    "features_count": 21
+  },
+  "vision_hierarchy_benchmarks": {
+    "gpu_device": "NVIDIA GeForce RTX 4060 Laptop GPU",
+    "dataset_samples": 27000,
+    "epochs_per_model": 15,
+    "tinylandingnet": {
+      "parameters": 6996,
+      "int8_parameters": 7320,
+      "flash_rom_kb": 7.15,
+      "test_accuracy_pct": 93.04,
+      "val_accuracy_pct": 93.8,
+      "macro_f1_pct": 93.21,
+      "cpu_latency_ms": 2.55,
+      "onnx_latency_ms": 0.055,
+      "esp32_latency_ms": 16.3
+    },
+    "mobilenet_v3_small": {
+      "parameters": 1521956,
+      "fp32_mb": 5.806,
+      "int8_kb": 1486.3,
+      "best_val_acc_pct": 99.68,
+      "training_time_s": 1158.3,
+      "cpu_latency_ms": 25.09
+    },
+    "resnet18": {
+      "parameters": 11178564,
+      "fp32_mb": 42.643,
+      "int8_kb": 10916.6,
+      "best_val_acc_pct": 99.73,
+      "training_time_s": 1060.3,
+      "cpu_latency_ms": 31.86
+    },
+    "ood_aerial_vision_guard": {
+      "stages": 5,
+      "non_aerial_rejection_rate_pct": 100.0,
+      "aerial_pass_rate_pct": 100.0
+    }
+  }
+}

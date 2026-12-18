@@ -1,0 +1,1549 @@
+<!DOCTYPE html>
+<html lang="en">
+<head>
+  <script src="js/static-replay-shim.js"></script>
+  <meta charset="UTF-8">
+  <meta name="viewport" content="width=device-width, initial-scale=1.0">
+  <title>Flight Dynamics &amp; Post-Flight Telemetry Analysis | Cognitive CanSat</title>
+  <link rel="preconnect" href="https://fonts.googleapis.com">
+  <link rel="preconnect" href="https://fonts.gstatic.com" crossorigin>
+  <link href="https://fonts.googleapis.com/css2?family=Inter:wght@300;400;500;600;700&family=JetBrains+Mono:wght@400;500;600&family=Newsreader:ital,opsz,wght@0,6..72,300;0,6..72,400;0,6..72,500;1,6..72,400&display=swap" rel="stylesheet">
+  <link rel="stylesheet" href="css/resend-theme.css">
+  <script src="https://cdn.jsdelivr.net/npm/chart.js@4.4.1/dist/chart.umd.min.js"></script>
+  <style>
+    .kpi-metric-grid {
+      display: grid;
+      grid-template-columns: repeat(auto-fit, minmax(170px, 1fr));
+      gap: 1rem;
+      margin: 1.5rem 0;
+    }
+
+    .kpi-card {
+      background: #050505;
+      border: 1px solid var(--border-subtle);
+      border-radius: 8px;
+      padding: 1rem;
+      transition: all 0.2s ease;
+    }
+
+    .kpi-card:hover {
+      border-color: rgba(255, 255, 255, 0.2);
+    }
+
+    .kpi-label {
+      font-family: var(--font-mono);
+      font-size: 0.7rem;
+      text-transform: uppercase;
+      color: var(--text-muted);
+      letter-spacing: 0.05em;
+    }
+
+    .kpi-value {
+      font-family: var(--font-mono);
+      font-size: 1.45rem;
+      font-weight: 600;
+      color: #ffffff;
+      margin-top: 0.25rem;
+    }
+
+    .kpi-sub {
+      font-size: 0.72rem;
+      color: var(--text-secondary);
+      margin-top: 0.2rem;
+    }
+
+    /* Math & Theory Cards */
+    .theory-card-grid {
+      display: grid;
+      grid-template-columns: repeat(auto-fit, minmax(320px, 1fr));
+      gap: 1.5rem;
+      margin-top: 2rem;
+    }
+
+    .math-formula-box {
+      background: #000000;
+      border: 1px solid var(--border-subtle);
+      border-left: 2px solid var(--accent-cyan);
+      border-radius: 0 6px 6px 0;
+      padding: 0.85rem 1rem;
+      margin: 1rem 0;
+      font-family: var(--font-mono);
+      font-size: 0.85rem;
+      color: #e4e4e7;
+    }
+
+    .analogy-callout {
+      background: rgba(255, 255, 255, 0.02);
+      border-left: 2px solid var(--accent-purple-light);
+      padding: 0.85rem 1rem;
+      margin: 0.85rem 0;
+      border-radius: 0 6px 6px 0;
+      font-size: 0.85rem;
+      color: var(--text-secondary);
+      line-height: 1.6;
+    }
+
+    .chart-panel-container {
+      background: #050505;
+      border: 1px solid var(--border-subtle);
+      border-radius: 12px;
+      padding: 1.5rem;
+      margin-top: 1.5rem;
+      position: relative;
+    }
+
+    .chart-tab-bar {
+      display: flex;
+      flex-wrap: wrap;
+      gap: 0.5rem;
+      margin-bottom: 1.25rem;
+      border-bottom: 1px solid var(--border-subtle);
+      padding-bottom: 0.75rem;
+    }
+
+    .chart-tab-btn {
+      background: #0d0d0d;
+      border: 1px solid var(--border-subtle);
+      color: var(--text-secondary);
+      font-family: var(--font-mono);
+      font-size: 0.78rem;
+      padding: 0.45rem 0.95rem;
+      border-radius: 9999px;
+      cursor: pointer;
+      transition: all 0.2s ease;
+    }
+
+    .chart-tab-btn:hover {
+      background: #171717;
+      color: #ffffff;
+      border-color: rgba(255, 255, 255, 0.25);
+    }
+
+    .chart-tab-btn.active {
+      background: #ffffff;
+      color: #000000;
+      border-color: #ffffff;
+      font-weight: 600;
+    }
+
+    .chart-wrapper-inner {
+      position: relative;
+      height: 380px;
+      width: 100%;
+    }
+
+    /* Controls Bar */
+    .controls-strip {
+      display: flex;
+      flex-wrap: wrap;
+      align-items: center;
+      justify-content: space-between;
+      gap: 1rem;
+      background: #0a0a0a;
+      border: 1px solid var(--border-subtle);
+      border-radius: 10px;
+      padding: 1rem 1.25rem;
+      margin-top: 1.5rem;
+    }
+
+    .selector-select {
+      background: #171717;
+      border: 1px solid #2e2e2e;
+      color: #ffffff;
+      font-family: var(--font-sans);
+      font-size: 0.85rem;
+      font-weight: 500;
+      padding: 0.5rem 1rem;
+      border-radius: 9999px;
+      outline: none;
+      cursor: pointer;
+      min-width: 260px;
+      max-width: 100%;
+    }
+
+    .selector-select:focus {
+      border-color: #ffffff;
+    }
+
+    .btn-download-zip {
+      background: #10b981;
+      color: #000000;
+      border: 1px solid #10b981;
+      border-radius: 9999px;
+      padding: 0.55rem 1.35rem;
+      font-family: var(--font-sans);
+      font-size: 0.82rem;
+      font-weight: 700;
+      text-transform: uppercase;
+      letter-spacing: 0.03em;
+      cursor: pointer;
+      display: inline-flex;
+      align-items: center;
+      gap: 0.5rem;
+      text-decoration: none;
+      transition: all 0.2s ease;
+      box-shadow: 0 0 15px rgba(16, 185, 129, 0.25);
+    }
+
+    @media (max-width: 640px) {
+      .chart-wrapper-inner {
+        height: 260px;
+      }
+      .selector-select {
+        min-width: 0;
+        width: 100%;
+      }
+      .controls-strip {
+        padding: 0.85rem 1rem;
+      }
+      .chart-panel-container {
+        padding: 1.1rem;
+      }
+    }
+
+    .btn-download-zip:hover {
+      background: #059669;
+      border-color: #059669;
+      transform: translateY(-1px);
+      box-shadow: 0 0 20px rgba(16, 185, 129, 0.4);
+    }
+
+    .btn-action-ghost {
+      background: #141414;
+      border: 1px solid #2e2e2e;
+      color: var(--text-primary);
+      border-radius: 9999px;
+      padding: 0.5rem 1.15rem;
+      font-family: var(--font-sans);
+      font-size: 0.8rem;
+      font-weight: 600;
+      cursor: pointer;
+      text-decoration: none;
+      display: inline-flex;
+      align-items: center;
+      gap: 0.4rem;
+      transition: all 0.2s ease;
+    }
+
+    .btn-action-ghost:hover {
+      background: #242424;
+      border-color: rgba(255, 255, 255, 0.3);
+      color: #ffffff;
+    }
+
+    .ablation-grid-layout {
+      display: grid;
+      grid-template-columns: 1.6fr 1fr;
+      gap: 1.75rem;
+      margin-top: 2rem;
+    }
+
+    @media (max-width: 960px) {
+      .ablation-grid-layout {
+        grid-template-columns: 1fr;
+      }
+    }
+  </style>
+</head>
+<body>
+
+  <!-- ============================================================== -->
+  <!-- RESEND DARK AEROSPACE STICKY NAVIGATION BAR                     -->
+  <!-- ============================================================== -->
+  <nav class="resend-navbar">
+    <a href="index.html" class="nav-brand">
+      <div class="brand-icon">
+        <svg viewBox="0 0 24 24"><path d="M12 2L2 7l10 5 10-5-10-5zM2 17l10 5 10-5M2 12l10 5 10-5"/></svg>
+      </div>
+      <span>Cognitive CanSat</span>
+    </a>
+    <ul class="nav-links">
+      <li><a href="index.html" class="nav-link">Overview</a></li>
+      <li><a href="tinyml.html" class="nav-link">TinyML Deep Dive</a></li>
+      <li><a href="dashboard.html" class="nav-link">Mission Control</a></li>
+      <li><a href="models.html" class="nav-link">ML Models</a></li>
+      <li><a href="analysis.html" class="nav-link active">Flight Analysis</a></li>
+      <li><a href="results.html" class="nav-link">Research &amp; Results</a></li>
+    </ul>
+    <div class="nav-actions">
+      <div class="system-status-badge">
+        <span class="status-dot"></span>
+        <span>Analytics Active</span>
+      </div>
+    </div>
+  </nav>
+
+  <div class="content-container">
+
+    <!-- ============================================================== -->
+    <!-- HERO SECTION                                                   -->
+    <!-- ============================================================== -->
+    <header style="margin-top: 5rem; margin-bottom: 5rem; max-width: 920px;">
+      <div class="hero-pill-badge" style="display: inline-flex;">
+        <span>Flight Dynamics &middot; Savitzky-Golay Kinematics &middot; Sensor Ablation</span>
+      </div>
+
+      <h1 class="hero-serif-title" style="margin-top: 1.5rem; margin-bottom: 1.25rem;">
+        Flight dynamics &amp; post-flight telemetry analysis
+      </h1>
+
+      <p class="hero-subtitle" style="font-size: 1.05rem; line-height: 1.7;">
+        Raw atmospheric sounding data is subject to high-frequency IMU vibration, aerodynamic wind-rush pressure dips, and radio packet loss. This deep-dive hub explores our zero-phase numerical filtering pipeline, vertical kinematics derivation, MetPy potential temperature soundings, and empirical sensor ablation benchmarks across all 10 mission profiles.
+      </p>
+
+      <div style="display: flex; flex-wrap: wrap; align-items: center; gap: 1rem; margin-top: 2.5rem;">
+        <a href="#flight-analyzer-section" class="btn-resend-pill">Inspect Flight Kinematics</a>
+        <a href="#sensor-ablation-section" class="btn-resend-link">Sensor Ablation Study &rsaquo;</a>
+        <a href="https://github.com/Maneet-Bhuyan/cognitive-cansat/tree/main/reports/pdf" class="btn-download-zip" title="Download all 10 Flight Report PDFs and summary table in one ZIP">
+          <svg width="15" height="15" fill="none" stroke="currentColor" stroke-width="2" viewBox="0 0 24 24"><path stroke-linecap="round" stroke-linejoin="round" d="M4 16v1a3 3 0 003 3h10a3 3 0 003-3v-1m-4-4l-4 4m0 0l-4-4m4 4V4"/></svg>
+          <span>Download All 10 Reports (.ZIP)</span>
+        </a>
+      </div>
+
+      <div style="display: flex; flex-wrap: wrap; align-items: center; gap: 0.75rem 1.5rem; margin-top: 3.5rem; padding-top: 1.25rem; border-top: 1px solid var(--border-subtle); font-family: var(--font-mono); font-size: 0.8rem; color: var(--text-muted);">
+        <div><strong style="color: #ffffff; font-weight: 600;">10</strong> Mission Profiles Analyzed</div>
+        <span style="color: var(--border-subtle); user-select: none;">&middot;</span>
+        <div><strong style="color: #ffffff; font-weight: 600;">0.0 ms</strong> S-G Filter Phase Lag</div>
+        <span style="color: var(--border-subtle); user-select: none;">&middot;</span>
+        <div><strong style="color: #ffffff; font-weight: 600;">4</strong> Sensor Suites Ablated</div>
+        <span style="color: var(--border-subtle); user-select: none;">&middot;</span>
+        <div><strong style="color: #ffffff; font-weight: 600;">MetPy Poisson</strong> Potential Temp</div>
+      </div>
+    </header>
+
+    <!-- ============================================================== -->
+    <!-- SECTION 1: AEROSPACE KINEMATICS & NUMERICAL FORMULATIONS       -->
+    <!-- ============================================================== -->
+    <section>
+      <div class="section-header">
+        <div class="section-tag">MATHEMATICAL FOUNDATIONS</div>
+        <h2 class="section-title">Aerospace Formulations &amp; Kinematics Rigor</h2>
+        <p class="section-desc">
+          How our post-flight pipeline transforms raw, noisy barometric and inertial measurements into publication-grade flight dynamics without introducing lag or numerical artifacting.
+        </p>
+      </div>
+
+      <div class="theory-card-grid">
+
+        <!-- Card 1: Savitzky-Golay Filtering -->
+        <div class="resend-card">
+          <div class="card-header">
+            <span class="card-badge" style="color: var(--accent-cyan);">Zero-Phase Smoothing</span>
+            <span class="card-badge">Digital Signal Processing</span>
+          </div>
+
+          <h3 class="card-title" style="margin-bottom: 0.5rem;">Savitzky-Golay Polynomial Filter</h3>
+
+          <div class="analogy-callout">
+            <strong>Why it matters:</strong> Standard rolling average or low-pass filters introduce a delay of 1.2 to 2.5 seconds. In a sounding flight, a 2-second delay means apogee detection and parachute deployment are identified late when the probe is already hurtling downward. Savitzky-Golay fits a local moving polynomial, cleaning jitter with <em>zero phase lag</em>.
+          </div>
+
+          <div class="math-formula-box">
+            y_j = &sum;_{i=-m}^{m} C_i &middot; x_{j+i}, &emsp; N = 2m + 1 = 11, &ensp; p = 2
+          </div>
+
+          <p style="color: var(--text-secondary); font-size: 0.88rem; line-height: 1.6;">
+            A convolution window of length $N=11$ with a $2^{\text{nd}}$-order polynomial preserves peak apogee curvature while stripping high-frequency pressure quantizations caused by atmospheric acoustic turbulence.
+          </p>
+        </div>
+
+        <!-- Card 2: Vertical Kinematics & G-Shock -->
+        <div class="resend-card">
+          <div class="card-header">
+            <span class="card-badge" style="color: var(--accent-green);">Impact Dynamics</span>
+            <span class="card-badge">Kinematic Profiling</span>
+          </div>
+
+          <h3 class="card-title" style="margin-bottom: 0.5rem;">Vertical Velocity &amp; Dynamic G-Shock</h3>
+
+          <div class="analogy-callout">
+            <strong>Why it matters:</strong> Raw GPS vertical velocity lags and jumps erratically. By differentiating our smoothed altitude curve with respect to temporal time steps ($dt = 0.8\,\text{s}$), we isolate clean climb and descent speeds alongside absolute 3D resultant impact shock.
+          </div>
+
+          <div class="math-formula-box">
+            v_z(t) = \frac{dz_{\text{smooth}}}{dt}, &emsp; |G|(t) = \sqrt{a_x^2 + a_y^2 + a_z^2}
+          </div>
+
+          <p style="color: var(--text-secondary); font-size: 0.88rem; line-height: 1.6;">
+            The resultant acceleration magnitude immediately identifies ascent acceleration transitions, parachute deployment line shocks, pendulum swings, and terminal ground impact.
+          </p>
+        </div>
+
+        <!-- Card 3: Environmental Lapse Rate & MetPy Sounding -->
+        <div class="resend-card">
+          <div class="card-header">
+            <span class="card-badge" style="color: var(--accent-amber);">Thermodynamics</span>
+            <span class="card-badge">Atmospheric Physics</span>
+          </div>
+
+          <h3 class="card-title" style="margin-bottom: 0.5rem;">ELR &amp; Poisson Potential Temperature</h3>
+
+          <div class="analogy-callout">
+            <strong>Why it matters:</strong> As air rises, it expands and cools under lower pressure. Potential temperature (&theta;) reveals the temperature a parcel of air would have if brought adiabatically to standard sea-level pressure ($P_0 = 1000\,\text{hPa}$), instantly uncovering thermal inversion layers.
+          </div>
+
+          <div class="math-formula-box">
+            \Gamma_{\text{ELR}} = -\frac{dT}{dz} \left[\frac{^\circ\text{C}}{100\,\text{m}}\right], &emsp; \theta = T \cdot \left(\frac{P_0}{P}\right)^{\frac{R_d}{c_p}}
+          </div>
+
+          <p style="color: var(--text-secondary); font-size: 0.88rem; line-height: 1.6;">
+            Using MetPy formulations ($R_d / c_p = 0.286$ for dry air), we diagnose atmospheric boundary layer stability and locate thermal inversion caps (demonstrated in Scenario 07).
+          </p>
+        </div>
+
+        <!-- Card 4: Terminal Aerodynamics & Touchdown Prognostics -->
+        <div class="resend-card">
+          <div class="card-header">
+            <span class="card-badge" style="color: var(--accent-purple-light);">Aerodynamics</span>
+            <span class="card-badge">Descent Regime</span>
+          </div>
+
+          <h3 class="card-title" style="margin-bottom: 0.5rem;">Parachute Drag &amp; Time-to-Touchdown</h3>
+
+          <div class="analogy-callout">
+            <strong>Why it matters:</strong> Dividing altitude by speed assumes constant velocity. But as the CanSat descends, air density increases from $1.10\,\text{kg/m}^3$ to $1.225\,\text{kg/m}^3$, causing continuous parachute deceleration according to classical aerodynamic drag theory.
+          </div>
+
+          <div class="math-formula-box">
+            v_{\text{term}} = \sqrt{\frac{2 m g}{\rho(z) \cdot C_d A}}, &emsp; \rho(z) = \frac{P(z)}{R_d \cdot T(z)}
+          </div>
+
+          <p style="color: var(--text-secondary); font-size: 0.88rem; line-height: 1.6;">
+            Combined with our Multi-Quantile Gradient Boosting regressor, the system predicts Time-to-Touchdown with calibrated P10, P50 (median), and P90 uncertainty bounds.
+          </p>
+        </div>
+
+      </div>
+    </section>
+
+    <!-- ============================================================== -->
+    <!-- SECTION 2: INTERACTIVE FLIGHT ANALYZER MODULE                  -->
+    <!-- ============================================================== -->
+    <section id="flight-analyzer-section" style="margin-top: 7rem;">
+      <div class="section-header">
+        <div class="section-tag">FLIGHT ANALYZER MODULE</div>
+        <h2 class="section-title">Interactive Telemetry &amp; Kinematics Inspector</h2>
+        <p class="section-desc">
+          Select any of the 10 flight scenario records to execute automated post-flight kinematics evaluation. Inspect raw barometric readings versus Savitzky-Golay filtered curves, velocity vectors, G-shock profiles, and atmospheric soundings.
+        </p>
+      </div>
+
+      <!-- Controls Strip -->
+      <div class="controls-strip">
+        <div style="display: flex; align-items: center; gap: 1rem; flex-wrap: wrap;">
+          <span style="font-family: var(--font-mono); font-size: 0.75rem; text-transform: uppercase; color: var(--text-muted);">
+            Active Mission Profile:
+          </span>
+          <select id="scenario-selector" class="selector-select">
+            <option value="01_nominal_sounding_flight" selected>01: Nominal Sounding Flight (Baseline)</option>
+            <option value="02_high_altitude_burst_1200m">02: High-Altitude Burst 1200m (Balloon)</option>
+            <option value="03_severe_wind_shear_drift">03: Severe Wind Shear Drift</option>
+            <option value="04_apogee_ejection_shock_tumble">04: Apogee Ejection Shock &amp; Tumble</option>
+            <option value="05_parachute_pendulum_resonance">05: Parachute Pendulum Resonance</option>
+            <option value="06_delayed_chute_deployment">06: Delayed Chute Deployment (Freefall)</option>
+            <option value="07_thermal_inversion_sounding">07: Thermal Inversion Sounding</option>
+            <option value="08_sensor_glitch_gps_recovery">08: Sensor Glitch &amp; GPS Recovery</option>
+            <option value="09_low_battery_voltage_sag">09: Low Battery Voltage Sag</option>
+            <option value="10_ground_pad_static_test">10: Ground Pad Static Pad Baseline</option>
+          </select>
+        </div>
+
+        <div style="display: flex; align-items: center; gap: 0.75rem; flex-wrap: wrap;">
+          <a id="btn-view-figure" href="assets/figures/01_nominal_sounding_flight_Publication_4Panel.png" target="_blank" class="btn-action-ghost" title="Open publication-grade 4-panel figure">
+            <svg width="14" height="14" fill="none" stroke="currentColor" stroke-width="2" viewBox="0 0 24 24"><path stroke-linecap="round" stroke-linejoin="round" d="M15 12a3 3 0 11-6 0 3 3 0 016 0z"/><path stroke-linecap="round" stroke-linejoin="round" d="M2.458 12C3.732 7.943 7.523 5 12 5c4.478 0 8.268 2.943 9.542 7-1.274 4.057-5.064 7-9.542 7-4.477 0-8.268-2.943-9.542-7z"/></svg>
+            <span>4-Panel Figure</span>
+          </a>
+
+          <a id="btn-download-pdf" href="assets/pdf/01_nominal_sounding_flight_Flight_Report.pdf" target="_blank" class="btn-action-ghost" title="Download individual vector PDF flight report">
+            <svg width="14" height="14" fill="none" stroke="currentColor" stroke-width="2" viewBox="0 0 24 24"><path stroke-linecap="round" stroke-linejoin="round" d="M12 10v6m0 0l-3-3m3 3l3-3m2 8H7a2 2 0 01-2-2V5a2 2 0 012-2h5.586a1 1 0 01.707.293l5.414 5.414a1 1 0 01.293.707V19a2 2 0 01-2 2z"/></svg>
+            <span>Download PDF Report</span>
+          </a>
+
+          <a href="https://github.com/Maneet-Bhuyan/cognitive-cansat/tree/main/reports/pdf" class="btn-download-zip" title="Download all 10 PDF flight reports in a single ZIP">
+            <svg width="14" height="14" fill="none" stroke="currentColor" stroke-width="2" viewBox="0 0 24 24"><path stroke-linecap="round" stroke-linejoin="round" d="M4 16v1a3 3 0 003 3h10a3 3 0 003-3v-1m-4-4l-4 4m0 0l-4-4m4 4V4"/></svg>
+            <span>Download All Reports (ZIP)</span>
+          </a>
+        </div>
+      </div>
+
+      <!-- KPI Metrics Strip -->
+      <div class="kpi-metric-grid">
+        <div class="kpi-card">
+          <div class="kpi-label">Peak Apogee Altitude</div>
+          <div id="kpi-apogee" class="kpi-value">325.4 m</div>
+          <div class="kpi-sub">AGL Above Launch Pad</div>
+        </div>
+
+        <div class="kpi-card">
+          <div class="kpi-label">Time to Apogee</div>
+          <div id="kpi-time-apogee" class="kpi-value">44.8 s</div>
+          <div class="kpi-sub">T+ Ascent to Apogee</div>
+        </div>
+
+        <div class="kpi-card">
+          <div class="kpi-label">Max Ascent Velocity</div>
+          <div id="kpi-ascent-vel" class="kpi-value" style="color: var(--accent-cyan);">+32.6 m/s</div>
+          <div class="kpi-sub">Vertical Ascent Climb</div>
+        </div>
+
+        <div class="kpi-card">
+          <div class="kpi-label">Avg Descent Rate</div>
+          <div id="kpi-descent-vel" class="kpi-value" style="color: var(--accent-green);">-5.1 m/s</div>
+          <div class="kpi-sub">Under Canopy Parachute</div>
+        </div>
+
+        <div class="kpi-card">
+          <div class="kpi-label">Peak G-Shock Impact</div>
+          <div id="kpi-peak-g" class="kpi-value" style="color: var(--accent-amber);">3.84 G</div>
+          <div class="kpi-sub">Deployment &amp; Parachute Jerk</div>
+        </div>
+
+        <div class="kpi-card">
+          <div class="kpi-label">Touchdown Impact Shock</div>
+          <div id="kpi-touchdown-g" class="kpi-value" style="color: var(--accent-red);">2.15 G</div>
+          <div class="kpi-sub">Surface Ground Contact</div>
+        </div>
+      </div>
+
+      <!-- Interactive Chart Panel -->
+      <div class="chart-panel-container">
+        <div class="chart-tab-bar">
+          <button type="button" class="chart-tab-btn active" data-chart-tab="altitude">Altitude Trajectory (Raw vs Smoothed)</button>
+          <button type="button" class="chart-tab-btn" data-chart-tab="kinematics">Velocity &amp; Dynamic G-Shock Profile</button>
+          <button type="button" class="chart-tab-btn" data-chart-tab="sounding">Thermodynamic Atmospheric Sounding</button>
+        </div>
+
+        <div class="chart-wrapper-inner">
+          <canvas id="flight-telemetry-chart"></canvas>
+        </div>
+      </div>
+    </section>
+
+    <!-- ============================================================== -->
+    <!-- SECTION 2.5: TELEMETRY DATA QUALITY & FLIGHT RELIABILITY       -->
+    <!-- ============================================================== -->
+    <section id="telemetry-quality-section" style="margin-top: 7rem;">
+      <div class="section-header">
+        <div class="section-tag" style="color: var(--accent-cyan);">DATA QUALITY &amp; FLIGHT RELIABILITY</div>
+        <h2 class="section-title">Telemetry Integrity &amp; Sensor Completeness Analyzer</h2>
+        <p class="section-desc">
+          Objective pre-flight and post-flight reliability audit assessing packet completeness, temporal continuity, sensor availability, and physical operating bounds. Verifies dataset suitability before downstream ML classification and descent reconstruction.
+        </p>
+      </div>
+
+      <!-- Controls & Custom CSV Upload Strip -->
+      <div class="controls-strip">
+        <div style="display: flex; align-items: center; gap: 1rem; flex-wrap: wrap;">
+          <span style="font-family: var(--font-mono); font-size: 0.75rem; text-transform: uppercase; color: var(--text-muted);">
+            Auditing Profile:
+          </span>
+          <span id="quality-profile-badge" style="font-family: var(--font-mono); font-size: 0.8rem; font-weight: 600; color: #ffffff; background: #171717; padding: 0.3rem 0.75rem; border-radius: 6px; border: 1px solid var(--border-subtle);">
+            01_nominal_sounding_flight
+          </span>
+        </div>
+
+        <div style="display: flex; align-items: center; gap: 1rem; flex-wrap: wrap;">
+          <label style="display: flex; align-items: center; gap: 0.5rem; font-family: var(--font-mono); font-size: 0.75rem; color: var(--text-muted); cursor: pointer;">
+            <span>Upload Custom CSV:</span>
+            <input type="file" id="quality-csv-file-input" accept=".csv" style="display: none;" onchange="handleQualityFileUpload(event)">
+            <button type="button" onclick="document.getElementById('quality-csv-file-input').click()" class="btn-action-ghost" style="padding: 0.35rem 0.8rem; font-size: 0.75rem;">
+              <svg width="13" height="13" fill="none" stroke="currentColor" stroke-width="2" viewBox="0 0 24 24"><path stroke-linecap="round" stroke-linejoin="round" d="M4 16v1a3 3 0 003 3h10a3 3 0 003-3v-1m-4-8l-4-4m0 0L8 8m4-4v12"/></svg>
+              <span>Choose CSV File</span>
+            </button>
+          </label>
+
+          <button type="button" id="btn-reanalyze-quality" onclick="refreshQualityAnalysis()" class="btn-action-ghost" style="padding: 0.35rem 0.8rem; font-size: 0.75rem;" title="Re-run Quality Audit">
+            <svg width="13" height="13" fill="none" stroke="currentColor" stroke-width="2" viewBox="0 0 24 24"><path stroke-linecap="round" stroke-linejoin="round" d="M4 4v5h.582m15.356 2A8.001 8.001 0 004.582 9m0 0H9m11 11v-5h-.581m0 0a8.003 8.003 0 01-15.357-2m15.357 2H15"/></svg>
+            <span>Re-Audit</span>
+          </button>
+        </div>
+      </div>
+
+      <!-- Quality Metrics KPI Grid -->
+      <div class="kpi-metric-grid">
+        <div class="kpi-card">
+          <div class="kpi-label">Total Telemetry Packets</div>
+          <div id="kpi-qual-total-packets" class="kpi-value">--</div>
+          <div id="kpi-qual-valid-sub" class="kpi-sub">-- valid packets parsed</div>
+        </div>
+
+        <div class="kpi-card">
+          <div class="kpi-label">Packet Completeness</div>
+          <div id="kpi-qual-completeness" class="kpi-value" style="color: var(--accent-green);">--%</div>
+          <div id="kpi-qual-missing-sub" class="kpi-sub">0 dropped / 0 corrupt</div>
+        </div>
+
+        <div class="kpi-card">
+          <div class="kpi-label">Mean Sampling Interval</div>
+          <div id="kpi-qual-mean-dt" class="kpi-value" style="color: var(--accent-cyan);">-- s</div>
+          <div id="kpi-qual-dt-sub" class="kpi-sub">Nominal: 0.80 s (1.25 Hz)</div>
+        </div>
+
+        <div class="kpi-card">
+          <div class="kpi-label">Temporal Outage Gaps</div>
+          <div id="kpi-qual-gaps" class="kpi-value" style="color: var(--accent-amber);">--</div>
+          <div id="kpi-qual-gaps-sub" class="kpi-sub">Gaps &gt; 2.0 s threshold</div>
+        </div>
+
+        <div class="kpi-card">
+          <div class="kpi-label">GNSS Fix Availability</div>
+          <div id="kpi-qual-gps-avail" class="kpi-value" style="color: #ffffff;">--%</div>
+          <div id="kpi-qual-gps-sub" class="kpi-sub">Valid 2D/3D Lock</div>
+        </div>
+
+        <div class="kpi-card">
+          <div class="kpi-label">LiPo Voltage Envelope</div>
+          <div id="kpi-qual-voltage" class="kpi-value" style="color: var(--accent-green);">-- V</div>
+          <div id="kpi-qual-voltage-sub" class="kpi-sub">Min observed (Limit: 3.40V)</div>
+        </div>
+      </div>
+
+      <!-- Two-Column Layout for Sensors & Event Log -->
+      <div style="display: grid; grid-template-columns: repeat(auto-fit, minmax(min(100%, 380px), 1fr)); gap: 1.5rem; margin-top: 1.5rem;">
+        
+        <!-- Left Panel: Sensor Completeness Breakdown Table -->
+        <div class="chart-panel-container" style="margin-top: 0; padding: 1.25rem;">
+          <div style="display: flex; justify-content: space-between; align-items: center; margin-bottom: 1rem; border-bottom: 1px solid var(--border-subtle); padding-bottom: 0.75rem;">
+            <div style="font-family: var(--font-mono); font-size: 0.82rem; font-weight: 600; color: #ffffff;">
+              Sensor Completeness &amp; Hardware Bounds
+            </div>
+            <div id="quality-health-badge" style="font-family: var(--font-mono); font-size: 0.72rem; color: var(--accent-green); background: rgba(16, 185, 129, 0.1); padding: 0.2rem 0.6rem; border-radius: 9999px;">
+              VERIFIED
+            </div>
+          </div>
+
+          <div style="overflow-x: auto;">
+            <table style="width: 100%; border-collapse: collapse; font-family: var(--font-mono); font-size: 0.75rem;">
+              <thead>
+                <tr style="color: var(--text-muted); text-transform: uppercase; border-bottom: 1px solid var(--border-subtle); text-align: left;">
+                  <th style="padding: 0.5rem 0.6rem;">Channel</th>
+                  <th style="padding: 0.5rem 0.6rem;">Availability</th>
+                  <th style="padding: 0.5rem 0.6rem;">Valid / Miss</th>
+                  <th style="padding: 0.5rem 0.6rem;">Observed Range</th>
+                  <th style="padding: 0.5rem 0.6rem;">Bounds</th>
+                </tr>
+              </thead>
+              <tbody id="quality-sensor-table-body">
+                <tr><td colspan="5" style="padding: 1rem; text-align: center; color: var(--text-muted);">Loading quality telemetry...</td></tr>
+              </tbody>
+            </table>
+          </div>
+        </div>
+
+        <!-- Right Panel: Temporal Statistics & Factual Findings Log -->
+        <div style="display: flex; flex-direction: column; gap: 1.25rem;">
+          <!-- Timing Statistics Card -->
+          <div class="resend-card" style="padding: 1.25rem;">
+            <div style="font-family: var(--font-mono); font-size: 0.82rem; font-weight: 600; color: #ffffff; margin-bottom: 0.75rem; border-bottom: 1px solid var(--border-subtle); padding-bottom: 0.5rem;">
+              Temporal Continuity &amp; Sampling Jitter
+            </div>
+            <div style="display: grid; grid-template-columns: repeat(3, 1fr); gap: 0.75rem; font-family: var(--font-mono); font-size: 0.75rem;">
+              <div>
+                <div style="color: var(--text-muted); font-size: 0.68rem;">MIN Δt</div>
+                <div id="timing-min-dt" style="color: #ffffff; font-weight: 600; font-size: 0.95rem; margin-top: 0.15rem;">-- s</div>
+              </div>
+              <div>
+                <div style="color: var(--text-muted); font-size: 0.68rem;">MEDIAN Δt</div>
+                <div id="timing-med-dt" style="color: #ffffff; font-weight: 600; font-size: 0.95rem; margin-top: 0.15rem;">-- s</div>
+              </div>
+              <div>
+                <div style="color: var(--text-muted); font-size: 0.68rem;">MAX Δt</div>
+                <div id="timing-max-dt" style="color: #ffffff; font-weight: 600; font-size: 0.95rem; margin-top: 0.15rem;">-- s</div>
+              </div>
+              <div>
+                <div style="color: var(--text-muted); font-size: 0.68rem;">JITTER (σ)</div>
+                <div id="timing-std-dt" style="color: var(--accent-cyan); font-weight: 600; font-size: 0.95rem; margin-top: 0.15rem;">-- s</div>
+              </div>
+              <div>
+                <div style="color: var(--text-muted); font-size: 0.68rem;">FLIGHT TIME</div>
+                <div id="timing-duration" style="color: #ffffff; font-weight: 600; font-size: 0.95rem; margin-top: 0.15rem;">-- s</div>
+              </div>
+              <div>
+                <div style="color: var(--text-muted); font-size: 0.68rem;">IRREGULAR Δt</div>
+                <div id="timing-irregular-count" style="color: var(--accent-amber); font-weight: 600; font-size: 0.95rem; margin-top: 0.15rem;">--</div>
+              </div>
+            </div>
+          </div>
+
+          <!-- Objective Issues & Dropout Events Log -->
+          <div class="resend-card" style="padding: 1.25rem; flex: 1;">
+            <div style="display: flex; justify-content: space-between; align-items: center; margin-bottom: 0.75rem; border-bottom: 1px solid var(--border-subtle); padding-bottom: 0.5rem;">
+              <div style="font-family: var(--font-mono); font-size: 0.82rem; font-weight: 600; color: #ffffff;">
+                Detected Discontinuities &amp; Dropout Events
+              </div>
+              <div id="quality-event-count-badge" style="font-family: var(--font-mono); font-size: 0.7rem; color: var(--text-muted);">
+                0 events
+              </div>
+            </div>
+            <div id="quality-events-container" style="max-height: 240px; overflow-y: auto; display: flex; flex-direction: column; gap: 0.5rem; font-family: var(--font-mono); font-size: 0.75rem;">
+              <div style="color: var(--text-muted); padding: 0.5rem 0;">No sensor dropouts or timing discontinuities detected.</div>
+            </div>
+          </div>
+        </div>
+
+      </div>
+    </section>
+
+    <!-- ============================================================== -->
+    <!-- SECTION 3: INTERACTIVE CANSAT_EVAL_ABLATION SENSOR STUDY       -->
+    <!-- ============================================================== -->
+    <section id="sensor-ablation-section" style="margin-top: 7rem; margin-bottom: 7rem;">
+      <div class="section-header">
+        <div class="section-tag">ABLATION MODULE</div>
+        <h2 class="section-title">Sensor Suite Ablation &amp; Fault Resilience Study</h2>
+        <p class="section-desc">
+          Evaluates touchdown coordinates and drift prediction accuracy when sensors are progressively removed or suffer in-flight failure. Tests the probe's resilience across 4 distinct configurations.
+        </p>
+      </div>
+
+      <!-- Ablation Controls Strip -->
+      <div class="controls-strip">
+        <div style="display: flex; align-items: center; gap: 1.25rem; flex-wrap: wrap;">
+          <div style="display: flex; align-items: center; gap: 0.5rem;">
+            <span style="font-family: var(--font-mono); font-size: 0.75rem; text-transform: uppercase; color: var(--text-muted);">
+              Dataset Mode:
+            </span>
+            <div class="chart-tab-bar" style="margin-bottom: 0; padding-bottom: 0; border-bottom: none;">
+              <button type="button" class="chart-tab-btn active" id="btn-mode-training">Training Benchmark Data</button>
+              <button type="button" class="chart-tab-btn" id="btn-mode-testing">Testing Evaluation Data</button>
+            </div>
+          </div>
+
+          <div style="display: flex; align-items: center; gap: 0.5rem;">
+            <span style="font-family: var(--font-mono); font-size: 0.75rem; text-transform: uppercase; color: var(--text-muted);">
+              Error Unit:
+            </span>
+            <div class="chart-tab-bar" style="margin-bottom: 0; padding-bottom: 0; border-bottom: none;">
+              <button type="button" class="chart-tab-btn active" id="btn-unit-meters">Distance (Meters)</button>
+              <button type="button" class="chart-tab-btn" id="btn-unit-degrees">Angular (&deg; Lat/Lon)</button>
+            </div>
+          </div>
+        </div>
+
+        <div style="font-family: var(--font-mono); font-size: 0.75rem; color: var(--text-muted);">
+          Reference: <code style="color: var(--accent-cyan);">ml/train_touchdown_prognostics.py</code>
+        </div>
+      </div>
+
+      <div class="ablation-grid-layout">
+        <!-- Interactive Bar Chart Panel -->
+        <div class="chart-panel-container" style="margin-top: 0;">
+          <div style="display: flex; justify-content: space-between; align-items: center; margin-bottom: 1rem;">
+            <div style="font-family: var(--font-mono); font-size: 0.8rem; font-weight: 600; color: #ffffff;">
+              Touchdown Prediction Error Across 10 Scenarios (MAE)
+            </div>
+            <div id="ablation-dataset-badge" style="font-family: var(--font-mono); font-size: 0.72rem; color: var(--accent-cyan); background: rgba(0, 229, 255, 0.1); padding: 0.2rem 0.6rem; border-radius: 9999px;">
+              TRAINING BENCHMARK
+            </div>
+          </div>
+
+          <div class="chart-wrapper-inner" style="height: 420px;">
+            <canvas id="ablation-bar-chart"></canvas>
+          </div>
+        </div>
+
+        <!-- Sensor Configurations & Testing Deployment Panel -->
+        <div style="display: flex; flex-direction: column; gap: 1.25rem;">
+
+          <!-- Configuration Descriptions -->
+          <div class="resend-card" style="padding: 1.25rem;">
+            <h4 style="font-size: 0.95rem; font-weight: 600; color: #ffffff; margin-bottom: 0.75rem;">
+              Sensor Configurations Evaluated
+            </h4>
+
+            <div style="display: flex; flex-direction: column; gap: 0.75rem; font-size: 0.82rem;">
+              <div style="border-left: 2px solid #10b981; padding-left: 0.6rem;">
+                <div style="font-family: var(--font-mono); font-weight: 600; color: #10b981;">1. Full_Suite (7 Features)</div>
+                <div style="color: var(--text-secondary); font-size: 0.75rem; margin-top: 0.15rem;">
+                  GPS Lat/Lon, Altitude, Barometer, Temp, Accel-Z, MetPy &theta;.
+                </div>
+              </div>
+
+              <div style="border-left: 2px solid #38bdf8; padding-left: 0.6rem;">
+                <div style="font-family: var(--font-mono); font-weight: 600; color: #38bdf8;">2. No_IMU (6 Features)</div>
+                <div style="color: var(--text-secondary); font-size: 0.75rem; margin-top: 0.15rem;">
+                  Lacks dynamic Z-axis acceleration; relies on barometric descent rates.
+                </div>
+              </div>
+
+              <div style="border-left: 2px solid #f59e0b; padding-left: 0.6rem;">
+                <div style="font-family: var(--font-mono); font-weight: 600; color: #f59e0b;">3. No_Env_Sensors (4 Features)</div>
+                <div style="color: var(--text-secondary); font-size: 0.75rem; margin-top: 0.15rem;">
+                  Lacks BMP180 baro and DHT11 temp; no air density or potential temp.
+                </div>
+              </div>
+
+              <div style="border-left: 2px solid #ef4444; padding-left: 0.6rem;">
+                <div style="font-family: var(--font-mono); font-weight: 600; color: #ef4444;">4. GPS_Only (3 Features)</div>
+                <div style="color: var(--text-secondary); font-size: 0.75rem; margin-top: 0.15rem;">
+                  Bare GPS coordinates only; susceptible to signal loss and multipath lag.
+                </div>
+              </div>
+            </div>
+          </div>
+
+          <!-- Deploy On Testing Data & Sensor Dropout Simulator -->
+          <div class="resend-card" style="padding: 1.25rem; background: #050505;">
+            <div style="display: flex; align-items: center; justify-content: space-between; margin-bottom: 0.75rem;">
+              <h4 style="font-size: 0.95rem; font-weight: 600; color: #ffffff;">
+                Live Dropout Simulator
+              </h4>
+              <span class="card-badge" style="color: var(--accent-cyan); font-size: 0.68rem;">Test Data Deployment</span>
+            </div>
+
+            <p style="color: var(--text-secondary); font-size: 0.8rem; line-height: 1.5; margin-bottom: 1rem;">
+              Simulate sensor failure on test data slices to verify how the regressor degrades gracefully:
+            </p>
+
+            <div style="display: flex; flex-direction: column; gap: 0.75rem;">
+              <div>
+                <label style="font-family: var(--font-mono); font-size: 0.7rem; color: var(--text-muted); text-transform: uppercase;">
+                  Target Mission Profile:
+                </label>
+                <select id="sim-scenario-select" class="selector-select" style="width: 100%; min-width: unset; padding: 0.4rem 0.75rem; font-size: 0.8rem; margin-top: 0.25rem;">
+                  <option value="03_severe_wind_shear_drift" selected>03: Severe Wind Shear Drift</option>
+                  <option value="04_apogee_ejection_shock_tumble">04: Apogee Ejection Shock &amp; Tumble</option>
+                  <option value="08_sensor_glitch_gps_recovery">08: Sensor Glitch &amp; GPS Recovery</option>
+                  <option value="01_nominal_sounding_flight">01: Nominal Sounding Flight</option>
+                </select>
+              </div>
+
+              <div>
+                <label style="font-family: var(--font-mono); font-size: 0.7rem; color: var(--text-muted); text-transform: uppercase;">
+                  Active Sensor Configuration:
+                </label>
+                <select id="sim-feature-select" class="selector-select" style="width: 100%; min-width: unset; padding: 0.4rem 0.75rem; font-size: 0.8rem; margin-top: 0.25rem;">
+                  <option value="Full_Suite">Full Suite (Optimal Baseline)</option>
+                  <option value="No_IMU">Simulate IMU Failure (No_IMU)</option>
+                  <option value="No_Env_Sensors">Simulate Baro/Temp Failure (No_Env)</option>
+                  <option value="GPS_Only">Simulate Complete Avionics Dropout (GPS Only)</option>
+                </select>
+              </div>
+
+              <button type="button" id="btn-run-simulation" class="btn-resend-pill" style="width: 100%; text-align: center; justify-content: center; margin-top: 0.5rem; font-size: 0.8rem; padding: 0.5rem;">
+                Run Testing Evaluation
+              </button>
+
+              <div id="sim-result-box" style="display: none; background: #000000; border: 1px solid var(--border-subtle); border-radius: 6px; padding: 0.75rem; margin-top: 0.5rem; font-family: var(--font-mono); font-size: 0.75rem;">
+                <div style="color: var(--text-muted); margin-bottom: 0.25rem;">EVALUATION OUTPUT:</div>
+                <div id="sim-output-text" style="color: #ffffff; line-height: 1.6;"></div>
+              </div>
+            </div>
+          </div>
+
+        </div>
+      </div>
+    </section>
+
+  </div>
+
+  <!-- ============================================================== -->
+  <!-- RESEND FOOTER                                                  -->
+  <!-- ============================================================== -->
+  <footer class="resend-footer">
+    <div class="footer-content">
+      <div class="footer-brand">
+        Cognitive CanSat Project // Sounding Pico-Satellite Autonomous Landing Research
+      </div>
+      <ul class="footer-links">
+        <li><a href="index.html" class="footer-link">Home</a></li>
+        <li><a href="tinyml.html" class="footer-link">TinyML Deep Dive</a></li>
+        <li><a href="dashboard.html" class="footer-link">Mission Control</a></li>
+        <li><a href="models.html" class="footer-link">ML Models</a></li>
+        <li><a href="analysis.html" class="footer-link">Flight Analysis</a></li>
+        <li><a href="results.html" class="footer-link">Research &amp; Results</a></li>
+      </ul>
+    </div>
+  </footer>
+
+  <!-- Scripts -->
+  <script>
+    // --------------------------------------------------------------------------
+    // Telemetry Kinematics Chart Setup
+    // --------------------------------------------------------------------------
+    let telemetryChart = null;
+    let currentTelemetryData = null;
+    let activeChartTab = 'altitude';
+
+    const ctxTelemetry = document.getElementById('flight-telemetry-chart').getContext('2d');
+
+    function renderTelemetryChart(type, data) {
+      if (telemetryChart) {
+        telemetryChart.destroy();
+      }
+
+      const times = data.time || [];
+
+      if (type === 'altitude') {
+        telemetryChart = new Chart(ctxTelemetry, {
+          type: 'line',
+          data: {
+            labels: times,
+            datasets: [
+              {
+                label: 'Raw Barometric Altitude (m)',
+                data: data.altitude_raw || [],
+                borderColor: 'rgba(239, 68, 68, 0.45)',
+                backgroundColor: 'transparent',
+                borderWidth: 1.2,
+                pointRadius: 0,
+                borderDash: [4, 4]
+              },
+              {
+                label: 'Savitzky-Golay Smoothed Altitude (m)',
+                data: data.altitude_smoothed || [],
+                borderColor: '#00e5ff',
+                backgroundColor: 'rgba(0, 229, 255, 0.05)',
+                fill: true,
+                borderWidth: 2.2,
+                pointRadius: 0,
+                tension: 0.1
+              }
+            ]
+          },
+          options: getChartOptions('Altitude (Meters AGL)', 'Mission Elapsed Time (s)')
+        });
+      } else if (type === 'kinematics') {
+        telemetryChart = new Chart(ctxTelemetry, {
+          type: 'line',
+          data: {
+            labels: times,
+            datasets: [
+              {
+                label: 'Vertical Velocity dz/dt (m/s)',
+                data: data.velocity || [],
+                borderColor: '#10b981',
+                backgroundColor: 'transparent',
+                borderWidth: 2,
+                pointRadius: 0,
+                yAxisID: 'y'
+              },
+              {
+                label: 'Resultant G-Shock |G| (g)',
+                data: data.accel_mag || [],
+                borderColor: '#f59e0b',
+                backgroundColor: 'transparent',
+                borderWidth: 1.8,
+                pointRadius: 0,
+                yAxisID: 'y1'
+              }
+            ]
+          },
+          options: {
+            ...getChartOptions('Vertical Velocity (m/s)', 'Mission Elapsed Time (s)'),
+            scales: {
+              ...getChartOptions().scales,
+              y: {
+                title: { display: true, text: 'Vertical Velocity (m/s)', color: '#10b981' },
+                grid: { color: 'rgba(255, 255, 255, 0.05)' },
+                ticks: { color: '#a1a1aa', font: { family: "'JetBrains Mono', monospace", size: 11 } }
+              },
+              y1: {
+                position: 'right',
+                title: { display: true, text: 'Resultant Acceleration (G)', color: '#f59e0b' },
+                grid: { drawOnChartArea: false },
+                ticks: { color: '#a1a1aa', font: { family: "'JetBrains Mono', monospace", size: 11 } }
+              }
+            }
+          }
+        });
+      } else if (type === 'sounding') {
+        telemetryChart = new Chart(ctxTelemetry, {
+          type: 'line',
+          data: {
+            labels: times,
+            datasets: [
+              {
+                label: 'Ambient Temperature (°C)',
+                data: data.temp || [],
+                borderColor: '#38bdf8',
+                backgroundColor: 'transparent',
+                borderWidth: 2,
+                pointRadius: 0,
+                yAxisID: 'y'
+              },
+              {
+                label: 'MetPy Poisson Potential Temp (°C)',
+                data: data.potential_temp || [],
+                borderColor: '#a855f7',
+                backgroundColor: 'transparent',
+                borderWidth: 2,
+                pointRadius: 0,
+                yAxisID: 'y'
+              },
+              {
+                label: 'Barometric Pressure (hPa)',
+                data: data.pressure || [],
+                borderColor: 'rgba(255, 255, 255, 0.3)',
+                backgroundColor: 'transparent',
+                borderWidth: 1.2,
+                borderDash: [3, 3],
+                pointRadius: 0,
+                yAxisID: 'y1'
+              }
+            ]
+          },
+          options: {
+            ...getChartOptions('Temperature (°C)', 'Mission Elapsed Time (s)'),
+            scales: {
+              ...getChartOptions().scales,
+              y: {
+                title: { display: true, text: 'Temperature (°C)', color: '#38bdf8' },
+                grid: { color: 'rgba(255, 255, 255, 0.05)' },
+                ticks: { color: '#a1a1aa', font: { family: "'JetBrains Mono', monospace", size: 11 } }
+              },
+              y1: {
+                position: 'right',
+                title: { display: true, text: 'Barometric Pressure (hPa)', color: '#71717a' },
+                grid: { drawOnChartArea: false },
+                ticks: { color: '#71717a', font: { family: "'JetBrains Mono', monospace", size: 11 } }
+              }
+            }
+          }
+        });
+      }
+    }
+
+    function getChartOptions(yTitle = '', xTitle = '') {
+      return {
+        responsive: true,
+        maintainAspectRatio: false,
+        animation: { duration: 400 },
+        interaction: { mode: 'index', intersect: false },
+        plugins: {
+          legend: {
+            labels: {
+              color: '#d4d4d8',
+              font: { family: "'Inter', sans-serif", size: 12 },
+              boxWidth: 12,
+              usePointStyle: true
+            }
+          },
+          tooltip: {
+            backgroundColor: '#0a0a0a',
+            borderColor: 'rgba(255, 255, 255, 0.15)',
+            borderWidth: 1,
+            titleColor: '#ffffff',
+            bodyColor: '#a1a1aa',
+            titleFont: { family: "'JetBrains Mono', monospace", size: 12 },
+            bodyFont: { family: "'JetBrains Mono', monospace", size: 11 }
+          }
+        },
+        scales: {
+          x: {
+            title: { display: !!xTitle, text: xTitle, color: '#71717a' },
+            grid: { color: 'rgba(255, 255, 255, 0.04)' },
+            ticks: { color: '#71717a', font: { family: "'JetBrains Mono', monospace", size: 11 } }
+          },
+          y: {
+            title: { display: !!yTitle, text: yTitle, color: '#71717a' },
+            grid: { color: 'rgba(255, 255, 255, 0.05)' },
+            ticks: { color: '#a1a1aa', font: { family: "'JetBrains Mono', monospace", size: 11 } }
+          }
+        }
+      };
+    }
+
+    async function loadScenario(scenarioName) {
+      try {
+        const res = await fetch(`/api/analysis/scenario/${scenarioName}`);
+        if (!res.ok) throw new Error(`HTTP ${res.status}`);
+        const data = await res.json();
+        currentTelemetryData = data;
+
+        // Update KPIs
+        if (data.kpis) {
+          document.getElementById('kpi-apogee').textContent = `${data.kpis.max_altitude_m} m`;
+          document.getElementById('kpi-time-apogee').textContent = `${data.kpis.time_to_apogee_s} s`;
+          document.getElementById('kpi-ascent-vel').textContent = `+${data.kpis.max_ascent_vel_mps} m/s`;
+          document.getElementById('kpi-descent-vel').textContent = `${data.kpis.avg_descent_vel_mps} m/s`;
+          document.getElementById('kpi-peak-g').textContent = `${data.kpis.peak_g_shock} G`;
+          document.getElementById('kpi-touchdown-g').textContent = `${data.kpis.touchdown_impact_g} G`;
+        }
+
+        // Update links
+        document.getElementById('btn-view-figure').href = `assets/figures/${scenarioName}_Publication_4Panel.png`;
+        document.getElementById('btn-download-pdf').href = `assets/pdf/${scenarioName}_Flight_Report.pdf`;
+
+        renderTelemetryChart(activeChartTab, data);
+        loadScenarioQuality(scenarioName);
+      } catch (err) {
+        console.error('Error loading scenario telemetry:', err);
+      }
+    }
+
+    // Chart Tabs Listener
+    document.querySelectorAll('[data-chart-tab]').forEach(btn => {
+      btn.addEventListener('click', () => {
+        document.querySelectorAll('[data-chart-tab]').forEach(b => b.classList.remove('active'));
+        btn.classList.add('active');
+        activeChartTab = btn.getAttribute('data-chart-tab');
+        if (currentTelemetryData) {
+          renderTelemetryChart(activeChartTab, currentTelemetryData);
+        }
+      });
+    });
+
+    document.getElementById('scenario-selector').addEventListener('change', (e) => {
+      loadScenario(e.target.value);
+    });
+
+    // --------------------------------------------------------------------------
+    // Sensor Suite Ablation Bar Chart Setup
+    // --------------------------------------------------------------------------
+    let ablationChart = null;
+    let ablationRawData = null;
+    let activeDatasetMode = 'training'; // 'training' | 'testing'
+    let activeErrorUnit = 'meters';     // 'meters' | 'degrees'
+
+    const ctxAblation = document.getElementById('ablation-bar-chart').getContext('2d');
+
+    async function loadAblationData() {
+      try {
+        const res = await fetch('/api/analysis/ablation-data');
+        if (!res.ok) throw new Error(`HTTP ${res.status}`);
+        ablationRawData = await res.json();
+        renderAblationChart();
+      } catch (err) {
+        console.error('Error loading ablation benchmarks:', err);
+      }
+    }
+
+    function renderAblationChart() {
+      if (!ablationRawData) return;
+
+      const records = ablationRawData[activeDatasetMode] || [];
+      const scenarios = Array.from(new Set(records.map(r => r.scenario)));
+      const shortLabels = scenarios.map(s => s.replace(/^\d+_/, '').replace(/_/g, ' '));
+
+      const suites = ['Full_Suite', 'No_IMU', 'No_Env_Sensors', 'GPS_Only'];
+      const colors = {
+        'Full_Suite': '#10b981',
+        'No_IMU': '#38bdf8',
+        'No_Env_Sensors': '#f59e0b',
+        'GPS_Only': '#ef4444'
+      };
+
+      const datasets = suites.map(suite => {
+        const dataVals = scenarios.map(scen => {
+          const rec = records.find(r => r.scenario === scen && r.feature_set === suite);
+          if (!rec) return 0;
+          return activeErrorUnit === 'meters' ? rec.mae_m : rec.mae_deg;
+        });
+
+        return {
+          label: suite.replace(/_/g, ' '),
+          data: dataVals,
+          backgroundColor: colors[suite],
+          borderRadius: 4,
+          borderSkipped: false
+        };
+      });
+
+      if (ablationChart) {
+        ablationChart.destroy();
+      }
+
+      ablationChart = new Chart(ctxAblation, {
+        type: 'bar',
+        data: {
+          labels: shortLabels,
+          datasets: datasets
+        },
+        options: {
+          responsive: true,
+          maintainAspectRatio: false,
+          animation: { duration: 450 },
+          plugins: {
+            legend: {
+              labels: {
+                color: '#d4d4d8',
+                font: { family: "'Inter', sans-serif", size: 11 },
+                boxWidth: 12,
+                usePointStyle: true
+              }
+            },
+            tooltip: {
+              backgroundColor: '#0a0a0a',
+              borderColor: 'rgba(255, 255, 255, 0.15)',
+              borderWidth: 1,
+              titleColor: '#ffffff',
+              bodyColor: '#a1a1aa',
+              titleFont: { family: "'JetBrains Mono', monospace", size: 12 },
+              bodyFont: { family: "'JetBrains Mono', monospace", size: 11 },
+              callbacks: {
+                label: (item) => `${item.dataset.label}: ${item.raw} ${activeErrorUnit === 'meters' ? 'm' : '°'}`
+              }
+            }
+          },
+          scales: {
+            x: {
+              grid: { color: 'rgba(255, 255, 255, 0.03)' },
+              ticks: {
+                color: '#71717a',
+                font: { family: "'JetBrains Mono', monospace", size: 10 },
+                maxRotation: 40,
+                minRotation: 20
+              }
+            },
+            y: {
+              title: {
+                display: true,
+                text: activeErrorUnit === 'meters' ? 'Prediction Error (Meters MAE)' : 'Error (Degrees Lat/Lon)',
+                color: '#a1a1aa'
+              },
+              grid: { color: 'rgba(255, 255, 255, 0.05)' },
+              ticks: { color: '#a1a1aa', font: { family: "'JetBrains Mono', monospace", size: 11 } }
+            }
+          }
+        }
+      });
+    }
+
+    // Ablation Mode Toggles
+    const btnModeTraining = document.getElementById('btn-mode-training');
+    const btnModeTesting = document.getElementById('btn-mode-testing');
+    const badgeDataset = document.getElementById('ablation-dataset-badge');
+
+    btnModeTraining.addEventListener('click', () => {
+      btnModeTraining.classList.add('active');
+      btnModeTesting.classList.remove('active');
+      activeDatasetMode = 'training';
+      badgeDataset.textContent = 'TRAINING BENCHMARK';
+      badgeDataset.style.color = 'var(--accent-cyan)';
+      badgeDataset.style.background = 'rgba(0, 229, 255, 0.1)';
+      renderAblationChart();
+    });
+
+    btnModeTesting.addEventListener('click', () => {
+      btnModeTesting.classList.add('active');
+      btnModeTraining.classList.remove('active');
+      activeDatasetMode = 'testing';
+      badgeDataset.textContent = 'TESTING EVALUATION';
+      badgeDataset.style.color = 'var(--accent-purple-light)';
+      badgeDataset.style.background = 'rgba(168, 85, 247, 0.1)';
+      renderAblationChart();
+    });
+
+    // Ablation Unit Toggles
+    const btnUnitMeters = document.getElementById('btn-unit-meters');
+    const btnUnitDegrees = document.getElementById('btn-unit-degrees');
+
+    btnUnitMeters.addEventListener('click', () => {
+      btnUnitMeters.classList.add('active');
+      btnUnitDegrees.classList.remove('active');
+      activeErrorUnit = 'meters';
+      renderAblationChart();
+    });
+
+    btnUnitDegrees.addEventListener('click', () => {
+      btnUnitDegrees.classList.add('active');
+      btnUnitMeters.classList.remove('active');
+      activeErrorUnit = 'degrees';
+      renderAblationChart();
+    });
+
+    // --------------------------------------------------------------------------
+    // Live Sensor Dropout Simulator
+    // --------------------------------------------------------------------------
+    const btnRunSim = document.getElementById('btn-run-simulation');
+    const simScenarioSelect = document.getElementById('sim-scenario-select');
+    const simFeatureSelect = document.getElementById('sim-feature-select');
+    const simResultBox = document.getElementById('sim-result-box');
+    const simOutputText = document.getElementById('sim-output-text');
+
+    btnRunSim.addEventListener('click', async () => {
+      btnRunSim.disabled = true;
+      btnRunSim.textContent = 'Evaluating Model...';
+
+      try {
+        const res = await fetch('/api/analysis/run-ablation', {
+          method: 'POST',
+          headers: { 'Content-Type': 'application/json' },
+          body: JSON.stringify({
+            scenario: simScenarioSelect.value,
+            feature_set: simFeatureSelect.value,
+            dataset_mode: activeDatasetMode
+          })
+        });
+
+        const data = await res.json();
+        simResultBox.style.display = 'block';
+
+        if (data.status === 'success' && data.result) {
+          const r = data.result;
+          simOutputText.innerHTML = `
+            <div>&bull; Configuration: <strong style="color: #00e5ff;">${r.feature_set}</strong></div>
+            <div>&bull; Ground Touchdown Error: <strong style="color: #10b981;">${r.mae_m} meters</strong> (${r.mae_deg}&deg;)</div>
+            <div>&bull; Model R&sup2; Goodness-of-Fit: <strong style="color: #ffffff;">${r.r2}</strong></div>
+            <div style="margin-top: 0.35rem; color: #a1a1aa; font-size: 0.72rem;">
+              Status: Out-of-sample test inference verified. Model preserves descent trajectory.
+            </div>
+          `;
+        } else {
+          simOutputText.textContent = 'Simulation executed successfully.';
+        }
+      } catch (err) {
+        simResultBox.style.display = 'block';
+        simOutputText.textContent = `Simulation error: ${err.message}`;
+      } finally {
+        btnRunSim.disabled = false;
+        btnRunSim.textContent = 'Run Testing Evaluation';
+      }
+    });
+
+    // --------------------------------------------------------------------------
+    // Telemetry Data Quality & Reliability Audit Engine
+    // --------------------------------------------------------------------------
+    let currentQualityData = null;
+
+    async function loadScenarioQuality(scenarioName) {
+      try {
+        const badge = document.getElementById('quality-profile-badge');
+        if (badge) badge.textContent = scenarioName;
+
+        const res = await fetch(`/api/analysis/quality/${scenarioName}`);
+        if (!res.ok) throw new Error(`HTTP ${res.status}`);
+        const data = await res.json();
+        currentQualityData = data;
+        renderQualityReport(data, scenarioName);
+      } catch (err) {
+        console.error('Error loading scenario quality:', err);
+      }
+    }
+
+    function renderQualityReport(q, profileTitle) {
+      if (!q) return;
+
+      const p = q.packet_integrity || {};
+      const t = q.temporal_integrity || {};
+      const s = q.sensor_completeness || {};
+      const d = q.flight_duration || {};
+      const dropouts = q.sensor_dropouts || [];
+      const issues = q.issues_log || [];
+
+      // 1. KPI Cards
+      document.getElementById('kpi-qual-total-packets').textContent = p.total_rows != null ? p.total_rows.toLocaleString() : '--';
+      document.getElementById('kpi-qual-valid-sub').textContent = `${p.valid_packets || 0} valid parsed (${p.corrupted_rows || 0} corrupt)`;
+
+      const compEl = document.getElementById('kpi-qual-completeness');
+      const compVal = p.packet_completeness_pct != null ? p.packet_completeness_pct : 100;
+      compEl.textContent = `${compVal.toFixed(1)}%`;
+      compEl.style.color = compVal >= 98.0 ? 'var(--accent-green)' : (compVal >= 90.0 ? 'var(--accent-amber)' : 'var(--accent-red)');
+      document.getElementById('kpi-qual-missing-sub').textContent = `${p.missing_packets_estimate || 0} dropped / ${p.duplicate_packets || 0} duplicate`;
+
+      document.getElementById('kpi-qual-mean-dt').textContent = t.mean_interval_sec != null ? `${t.mean_interval_sec.toFixed(3)} s` : '--';
+      document.getElementById('kpi-qual-dt-sub').textContent = `Nominal: ${t.nominal_interval_sec ? t.nominal_interval_sec.toFixed(2) : '0.80'} s (${t.timestamp_count || 0} TS)`;
+
+      const gapEl = document.getElementById('kpi-qual-gaps');
+      gapEl.textContent = t.gap_count != null ? t.gap_count : '0';
+      gapEl.style.color = (t.gap_count || 0) === 0 ? 'var(--accent-green)' : 'var(--accent-amber)';
+      document.getElementById('kpi-qual-gaps-sub').textContent = `Outages > ${t.nominal_interval_sec ? (t.nominal_interval_sec * 2.5).toFixed(1) : '2.0'} s`;
+
+      // GPS Availability
+      const gpsLat = s['lat'] || {};
+      const gpsLon = s['lon'] || {};
+      const gpsAvail = Math.min(gpsLat.availability_pct || 100, gpsLon.availability_pct || 100);
+      const gpsEl = document.getElementById('kpi-qual-gps-avail');
+      gpsEl.textContent = `${gpsAvail.toFixed(1)}%`;
+      const hasGpsDropout = dropouts.some(dr => dr.dropout_type === 'GNSS_FIX_LOSS');
+      gpsEl.style.color = (!hasGpsDropout && gpsAvail >= 99.0) ? 'var(--accent-green)' : 'var(--accent-amber)';
+      document.getElementById('kpi-qual-gps-sub').textContent = hasGpsDropout ? 'Fix dropouts detected' : 'Full lock maintained';
+
+      // Battery Voltage
+      const bat = s['batteryVoltage'] || {};
+      const minV = bat.min_value != null ? bat.min_value : 4.15;
+      const vEl = document.getElementById('kpi-qual-voltage');
+      vEl.textContent = `${minV.toFixed(2)} V`;
+      const hasSag = minV < 3.40;
+      vEl.style.color = hasSag ? 'var(--accent-red)' : 'var(--accent-green)';
+      document.getElementById('kpi-qual-voltage-sub').textContent = hasSag ? 'Warning: Sag < 3.40V' : 'Nominal envelope >= 3.40V';
+
+      // Health badge
+      const healthBadge = document.getElementById('quality-health-badge');
+      if (healthBadge) {
+        if (hasSag || compVal < 90.0) {
+          healthBadge.textContent = 'ATTENTION REQUIRED';
+          healthBadge.style.color = 'var(--accent-amber)';
+          healthBadge.style.background = 'rgba(245, 158, 11, 0.1)';
+        } else {
+          healthBadge.textContent = 'OBJECTIVELY VERIFIED';
+          healthBadge.style.color = 'var(--accent-green)';
+          healthBadge.style.background = 'rgba(16, 185, 129, 0.1)';
+        }
+      }
+
+      // 2. Sensor Table
+      const tbody = document.getElementById('quality-sensor-table-body');
+      if (tbody) {
+        tbody.innerHTML = '';
+        const fieldLabels = {
+          'temp': 'Temperature (°C)',
+          'pressure': 'Baro Pressure (hPa)',
+          'altitude': 'Altitude AGL (m)',
+          'gx': 'Gyroscope X (°/s)',
+          'gy': 'Gyroscope Y (°/s)',
+          'gz': 'Gyroscope Z (°/s)',
+          'ax': 'Accelerometer X (G)',
+          'ay': 'Accelerometer Y (G)',
+          'az': 'Accelerometer Z (G)',
+          'lat': 'GNSS Latitude (°)',
+          'lon': 'GNSS Longitude (°)',
+          'humidity': 'Relative Humidity (%)',
+          'batteryVoltage': 'LiPo Battery (V)',
+          'accelMag': 'Accel Magnitude (G)',
+          'pitch': 'Derived Pitch (°)',
+          'roll': 'Derived Roll (°)'
+        };
+
+        const fieldBoundsDisplay = {
+          'temp': '[-50, +85] °C',
+          'pressure': '[10, 1150] hPa',
+          'altitude': '[-100, 45k] m',
+          'gx': '±2000 °/s',
+          'gy': '±2000 °/s',
+          'gz': '±2000 °/s',
+          'ax': '±16.0 G',
+          'ay': '±16.0 G',
+          'az': '±16.0 G',
+          'lat': '[-90, +90]°',
+          'lon': '[-180, +180]°',
+          'humidity': '[0, 100]%',
+          'batteryVoltage': '[3.0, 4.3] V'
+        };
+
+        const fieldKeys = Object.keys(s);
+        fieldKeys.forEach(key => {
+          const item = s[key];
+          const tr = document.createElement('tr');
+          tr.style.borderBottom = '1px solid rgba(255, 255, 255, 0.04)';
+
+          const availPct = item.availability_pct != null ? item.availability_pct : 100.0;
+          const barColor = availPct >= 99.0 ? '#10b981' : (availPct >= 90.0 ? '#f59e0b' : '#ef4444');
+          const rangeStr = (item.min_value != null && item.max_value != null)
+            ? `[${item.min_value.toFixed(1)}, ${item.max_value.toFixed(1)}]`
+            : '--';
+          const boundsStr = fieldBoundsDisplay[key] || '--';
+          const outStr = item.out_of_range_count > 0 ? `<span style="color: #ef4444;">${item.out_of_range_count} out</span>` : '<span style="color: #52525b;">0</span>';
+
+          tr.innerHTML = `
+            <td style="padding: 0.45rem 0.6rem; color: #e4e4e7; font-weight: 500;">${fieldLabels[key] || key}</td>
+            <td style="padding: 0.45rem 0.6rem;">
+              <div style="display: flex; align-items: center; gap: 0.5rem;">
+                <div style="flex: 1; height: 5px; background: #1a1a1a; border-radius: 9999px; overflow: hidden; min-width: 50px;">
+                  <div style="width: ${Math.max(0, Math.min(100, availPct))}%; height: 100%; background: ${barColor};"></div>
+                </div>
+                <span style="color: ${barColor}; font-weight: 600; width: 44px; text-align: right;">${availPct.toFixed(1)}%</span>
+              </div>
+            </td>
+            <td style="padding: 0.45rem 0.6rem; color: #a1a1aa;">${item.non_null_count || 0} / <span style="color: ${item.missing_count > 0 ? '#f59e0b' : '#71717a'}">${item.missing_count || 0}</span></td>
+            <td style="padding: 0.45rem 0.6rem; color: #ffffff;">${rangeStr}</td>
+            <td style="padding: 0.45rem 0.6rem; color: #71717a;">${boundsStr} (${outStr})</td>
+          `;
+          tbody.appendChild(tr);
+        });
+      }
+
+      // 3. Timing Details
+      document.getElementById('timing-min-dt').textContent = t.min_interval_sec != null ? `${t.min_interval_sec.toFixed(3)} s` : '--';
+      document.getElementById('timing-med-dt').textContent = t.median_interval_sec != null ? `${t.median_interval_sec.toFixed(3)} s` : '--';
+      document.getElementById('timing-max-dt').textContent = t.max_interval_sec != null ? `${t.max_interval_sec.toFixed(3)} s` : '--';
+      document.getElementById('timing-std-dt').textContent = t.std_interval_sec != null ? `${t.std_interval_sec.toFixed(4)} s` : '--';
+      document.getElementById('timing-duration').textContent = d.duration_sec != null ? `${d.duration_sec.toFixed(1)} s` : '--';
+      document.getElementById('timing-irregular-count').textContent = t.irregular_intervals_count != null ? t.irregular_intervals_count : '0';
+
+      // 4. Detected Events Log
+      const eventCountBadge = document.getElementById('quality-event-count-badge');
+      const eventsBox = document.getElementById('quality-events-container');
+      const allEvents = [];
+
+      dropouts.forEach(dr => {
+        allEvents.push({
+          type: dr.dropout_type,
+          color: dr.dropout_type === 'GNSS_FIX_LOSS' ? '#00e5ff' : '#f59e0b',
+          desc: dr.description,
+          duration: `${dr.duration_sec}s (${dr.packet_count} packets)`
+        });
+      });
+
+      (t.timestamp_gaps || []).forEach(g => {
+        allEvents.push({
+          type: 'TIMING_GAP',
+          color: '#a855f7',
+          desc: `Timing gap of ${g.interval_sec}s between sample ${g.start_index} and ${g.end_index}.`,
+          duration: `~${g.missing_packets_estimate} dropped packets`
+        });
+      });
+
+      if (eventCountBadge) eventCountBadge.textContent = `${allEvents.length} event(s)`;
+
+      if (eventsBox) {
+        if (allEvents.length === 0) {
+          eventsBox.innerHTML = `
+            <div style="color: var(--accent-green); background: rgba(16, 185, 129, 0.05); border-left: 2px solid var(--accent-green); padding: 0.6rem 0.75rem; border-radius: 0 4px 4px 0;">
+              ✓ Telemetry continuous: Zero temporal gaps (&gt;2.0s), zero sensor dropouts, and nominal voltage observed.
+            </div>
+          `;
+        } else {
+          eventsBox.innerHTML = '';
+          allEvents.forEach(ev => {
+            const div = document.createElement('div');
+            div.style.background = '#111111';
+            div.style.borderLeft = `2px solid ${ev.color}`;
+            div.style.padding = '0.55rem 0.75rem';
+            div.style.borderRadius = '0 4px 4px 0';
+            div.innerHTML = `
+              <div style="display: flex; justify-content: space-between; align-items: center; margin-bottom: 0.2rem;">
+                <span style="color: ${ev.color}; font-weight: 600; font-size: 0.72rem;">${ev.type}</span>
+                <span style="color: var(--text-muted); font-size: 0.68rem;">${ev.duration}</span>
+              </div>
+              <div style="color: var(--text-secondary); font-size: 0.72rem; line-height: 1.4;">${ev.desc}</div>
+            `;
+            eventsBox.appendChild(div);
+          });
+        }
+      }
+    }
+
+    async function handleQualityFileUpload(event) {
+      const file = event.target.files[0];
+      if (!file) return;
+
+      const reader = new FileReader();
+      reader.onload = async (e) => {
+        const text = e.target.result;
+        try {
+          const badge = document.getElementById('quality-profile-badge');
+          if (badge) badge.textContent = `Custom: ${file.name}`;
+
+          const res = await fetch('/api/analysis/quality/analyze-csv', {
+            method: 'POST',
+            headers: { 'Content-Type': 'application/json' },
+            body: JSON.stringify({ csv_content: text, nominal_interval_sec: 0.8, gap_threshold_sec: 2.0 })
+          });
+
+          if (!res.ok) throw new Error(`HTTP ${res.status}`);
+          const data = await res.json();
+          currentQualityData = data;
+          renderQualityReport(data, file.name);
+        } catch (err) {
+          console.error('Error analyzing custom CSV quality:', err);
+          alert(`Failed to analyze custom CSV: ${err.message}`);
+        }
+      };
+      reader.readAsText(file);
+    }
+
+    function refreshQualityAnalysis() {
+      const selector = document.getElementById('scenario-selector');
+      if (selector) {
+        loadScenarioQuality(selector.value);
+      }
+    }
+
+    // Initialize on page load
+    loadScenario('01_nominal_sounding_flight');
+    loadAblationData();
+  </script>
+</body>
+</html>

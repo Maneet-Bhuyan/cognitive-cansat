@@ -11,8 +11,18 @@ A full-stack aerospace telemetry and machine-learning platform for CanSat missio
 [![Three.js](https://img.shields.io/badge/Three.js-r128-black?logo=three.js&logoColor=white)](https://threejs.org/)
 [![Chart.js](https://img.shields.io/badge/Chart.js-4.4-FF6384?logo=chart.js&logoColor=white)](https://www.chartjs.org/)
 [![Leaflet](https://img.shields.io/badge/Leaflet-1.9-199900?logo=leaflet&logoColor=white)](https://leafletjs.com/)
+[![Live Demo](https://img.shields.io/badge/Live_Demo-Flight_Replay_Mode-38bdf8?logo=githubpages&logoColor=white)](https://maneet-bhuyan.github.io/cognitive-cansat/)
 
 </div>
+
+## Live Browser Demo vs. Full Local / Hardware Replication
+
+- **Live Browser Demo (Zero Setup):** **[https://maneet-bhuyan.github.io/cognitive-cansat/](https://maneet-bhuyan.github.io/cognitive-cansat/)**
+  - Self-contained static **Flight Replay Mode** hosted from `docs/` on GitHub Pages.
+  - Replay all 10 flight telemetry scenarios in the 3D Mission Control HUD, inspect post-flight kinematics & sensor-suite ablation benchmarks (`analysis.html`), run the TinyML coastline descent video simulator (`tinyml.html`), and browse the interactive 12-slide pitch deck (`pitch.html`) and research results (`results.html`) directly in your browser.
+- **Full Local / Hardware Replication (ESP32 + FastAPI + ML):**
+  - Clone this repository to run the live FastAPI + WebSocket backend (`backend/app.py`), dual-port ESP32/ESP32-CAM serial ingestion (`firmware/`), real-time PyOD/scikit-learn/PyTorch inference, and SQLite WAL flight logging locally.
+  - Optional heavy vision weights, sensor calibrator, and extra flight videos are hosted on the [`assets-v1` GitHub Release](https://github.com/Maneet-Bhuyan/cognitive-cansat/releases/tag/assets-v1) and fetched via `python scripts/download_assets.py --all`.
 
 ## Overview
 

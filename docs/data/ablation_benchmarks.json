@@ -1,0 +1,575 @@
+{
+  "training": [
+    {
+      "scenario": "01_nominal_sounding_flight",
+      "feature_set": "Full_Suite",
+      "mae_m": 0.37,
+      "mae_deg": 2e-06,
+      "r2": 1.0
+    },
+    {
+      "scenario": "01_nominal_sounding_flight",
+      "feature_set": "No_IMU",
+      "mae_m": 0.28,
+      "mae_deg": 2e-06,
+      "r2": 1.0
+    },
+    {
+      "scenario": "01_nominal_sounding_flight",
+      "feature_set": "No_Env_Sensors",
+      "mae_m": 0.36,
+      "mae_deg": 2e-06,
+      "r2": 1.0
+    },
+    {
+      "scenario": "01_nominal_sounding_flight",
+      "feature_set": "GPS_Only",
+      "mae_m": 0.22,
+      "mae_deg": 1e-06,
+      "r2": 1.0
+    },
+    {
+      "scenario": "02_high_altitude_burst_1200m",
+      "feature_set": "Full_Suite",
+      "mae_m": 0.44,
+      "mae_deg": 3e-06,
+      "r2": 1.0
+    },
+    {
+      "scenario": "02_high_altitude_burst_1200m",
+      "feature_set": "No_IMU",
+      "mae_m": 0.4,
+      "mae_deg": 3e-06,
+      "r2": 1.0
+    },
+    {
+      "scenario": "02_high_altitude_burst_1200m",
+      "feature_set": "No_Env_Sensors",
+      "mae_m": 0.41,
+      "mae_deg": 3e-06,
+      "r2": 1.0
+    },
+    {
+      "scenario": "02_high_altitude_burst_1200m",
+      "feature_set": "GPS_Only",
+      "mae_m": 0.28,
+      "mae_deg": 2e-06,
+      "r2": 1.0
+    },
+    {
+      "scenario": "03_severe_wind_shear_drift",
+      "feature_set": "Full_Suite",
+      "mae_m": 3.14,
+      "mae_deg": 2e-05,
+      "r2": 0.9999
+    },
+    {
+      "scenario": "03_severe_wind_shear_drift",
+      "feature_set": "No_IMU",
+      "mae_m": 2.67,
+      "mae_deg": 1.7e-05,
+      "r2": 1.0
+    },
+    {
+      "scenario": "03_severe_wind_shear_drift",
+      "feature_set": "No_Env_Sensors",
+      "mae_m": 2.7,
+      "mae_deg": 1.7e-05,
+      "r2": 1.0
+    },
+    {
+      "scenario": "03_severe_wind_shear_drift",
+      "feature_set": "GPS_Only",
+      "mae_m": 2.04,
+      "mae_deg": 1.3e-05,
+      "r2": 1.0
+    },
+    {
+      "scenario": "04_apogee_ejection_shock_tumble",
+      "feature_set": "Full_Suite",
+      "mae_m": 0.46,
+      "mae_deg": 3e-06,
+      "r2": 1.0
+    },
+    {
+      "scenario": "04_apogee_ejection_shock_tumble",
+      "feature_set": "No_IMU",
+      "mae_m": 0.42,
+      "mae_deg": 3e-06,
+      "r2": 1.0
+    },
+    {
+      "scenario": "04_apogee_ejection_shock_tumble",
+      "feature_set": "No_Env_Sensors",
+      "mae_m": 0.42,
+      "mae_deg": 3e-06,
+      "r2": 1.0
+    },
+    {
+      "scenario": "04_apogee_ejection_shock_tumble",
+      "feature_set": "GPS_Only",
+      "mae_m": 0.31,
+      "mae_deg": 2e-06,
+      "r2": 1.0
+    },
+    {
+      "scenario": "05_parachute_pendulum_resonance",
+      "feature_set": "Full_Suite",
+      "mae_m": 0.38,
+      "mae_deg": 3e-06,
+      "r2": 1.0
+    },
+    {
+      "scenario": "05_parachute_pendulum_resonance",
+      "feature_set": "No_IMU",
+      "mae_m": 0.32,
+      "mae_deg": 2e-06,
+      "r2": 1.0
+    },
+    {
+      "scenario": "05_parachute_pendulum_resonance",
+      "feature_set": "No_Env_Sensors",
+      "mae_m": 0.37,
+      "mae_deg": 2e-06,
+      "r2": 1.0
+    },
+    {
+      "scenario": "05_parachute_pendulum_resonance",
+      "feature_set": "GPS_Only",
+      "mae_m": 0.26,
+      "mae_deg": 2e-06,
+      "r2": 1.0
+    },
+    {
+      "scenario": "06_delayed_chute_deployment",
+      "feature_set": "Full_Suite",
+      "mae_m": 0.4,
+      "mae_deg": 3e-06,
+      "r2": 1.0
+    },
+    {
+      "scenario": "06_delayed_chute_deployment",
+      "feature_set": "No_IMU",
+      "mae_m": 0.36,
+      "mae_deg": 2e-06,
+      "r2": 1.0
+    },
+    {
+      "scenario": "06_delayed_chute_deployment",
+      "feature_set": "No_Env_Sensors",
+      "mae_m": 0.34,
+      "mae_deg": 2e-06,
+      "r2": 1.0
+    },
+    {
+      "scenario": "06_delayed_chute_deployment",
+      "feature_set": "GPS_Only",
+      "mae_m": 0.26,
+      "mae_deg": 2e-06,
+      "r2": 1.0
+    },
+    {
+      "scenario": "07_thermal_inversion_sounding",
+      "feature_set": "Full_Suite",
+      "mae_m": 0.37,
+      "mae_deg": 2e-06,
+      "r2": 1.0
+    },
+    {
+      "scenario": "07_thermal_inversion_sounding",
+      "feature_set": "No_IMU",
+      "mae_m": 0.31,
+      "mae_deg": 2e-06,
+      "r2": 1.0
+    },
+    {
+      "scenario": "07_thermal_inversion_sounding",
+      "feature_set": "No_Env_Sensors",
+      "mae_m": 0.31,
+      "mae_deg": 2e-06,
+      "r2": 1.0
+    },
+    {
+      "scenario": "07_thermal_inversion_sounding",
+      "feature_set": "GPS_Only",
+      "mae_m": 0.23,
+      "mae_deg": 2e-06,
+      "r2": 1.0
+    },
+    {
+      "scenario": "08_sensor_glitch_gps_recovery",
+      "feature_set": "Full_Suite",
+      "mae_m": 321073.1,
+      "mae_deg": 1.817873,
+      "r2": 0.9324
+    },
+    {
+      "scenario": "08_sensor_glitch_gps_recovery",
+      "feature_set": "No_IMU",
+      "mae_m": 269073.28,
+      "mae_deg": 1.5253,
+      "r2": 0.9406
+    },
+    {
+      "scenario": "08_sensor_glitch_gps_recovery",
+      "feature_set": "No_Env_Sensors",
+      "mae_m": 310723.37,
+      "mae_deg": 1.759351,
+      "r2": 0.9332
+    },
+    {
+      "scenario": "08_sensor_glitch_gps_recovery",
+      "feature_set": "GPS_Only",
+      "mae_m": 266527.97,
+      "mae_deg": 1.50971,
+      "r2": 0.9308
+    },
+    {
+      "scenario": "09_low_battery_voltage_sag",
+      "feature_set": "Full_Suite",
+      "mae_m": 0.38,
+      "mae_deg": 3e-06,
+      "r2": 1.0
+    },
+    {
+      "scenario": "09_low_battery_voltage_sag",
+      "feature_set": "No_IMU",
+      "mae_m": 0.31,
+      "mae_deg": 2e-06,
+      "r2": 1.0
+    },
+    {
+      "scenario": "09_low_battery_voltage_sag",
+      "feature_set": "No_Env_Sensors",
+      "mae_m": 0.34,
+      "mae_deg": 2e-06,
+      "r2": 1.0
+    },
+    {
+      "scenario": "09_low_battery_voltage_sag",
+      "feature_set": "GPS_Only",
+      "mae_m": 0.23,
+      "mae_deg": 1e-06,
+      "r2": 1.0
+    },
+    {
+      "scenario": "10_ground_pad_static_test",
+      "feature_set": "Full_Suite",
+      "mae_m": 0.0,
+      "mae_deg": 0.0,
+      "r2": 0.4863
+    },
+    {
+      "scenario": "10_ground_pad_static_test",
+      "feature_set": "No_IMU",
+      "mae_m": 0.0,
+      "mae_deg": 0.0,
+      "r2": 0.4861
+    },
+    {
+      "scenario": "10_ground_pad_static_test",
+      "feature_set": "No_Env_Sensors",
+      "mae_m": 0.0,
+      "mae_deg": 0.0,
+      "r2": 0.4861
+    },
+    {
+      "scenario": "10_ground_pad_static_test",
+      "feature_set": "GPS_Only",
+      "mae_m": 0.0,
+      "mae_deg": 0.0,
+      "r2": 0.4861
+    }
+  ],
+  "testing": [
+    {
+      "scenario": "01_nominal_sounding_flight",
+      "feature_set": "Full_Suite",
+      "mae_m": 231.71,
+      "mae_deg": 0.001534,
+      "r2": -1.0
+    },
+    {
+      "scenario": "01_nominal_sounding_flight",
+      "feature_set": "No_IMU",
+      "mae_m": 243.55,
+      "mae_deg": 0.001612,
+      "r2": -1.0
+    },
+    {
+      "scenario": "01_nominal_sounding_flight",
+      "feature_set": "No_Env_Sensors",
+      "mae_m": 190.95,
+      "mae_deg": 0.001265,
+      "r2": -1.0
+    },
+    {
+      "scenario": "01_nominal_sounding_flight",
+      "feature_set": "GPS_Only",
+      "mae_m": 171.78,
+      "mae_deg": 0.001138,
+      "r2": -1.0
+    },
+    {
+      "scenario": "02_high_altitude_burst_1200m",
+      "feature_set": "Full_Suite",
+      "mae_m": 346.49,
+      "mae_deg": 0.002293,
+      "r2": -1.0
+    },
+    {
+      "scenario": "02_high_altitude_burst_1200m",
+      "feature_set": "No_IMU",
+      "mae_m": 355.54,
+      "mae_deg": 0.002353,
+      "r2": -1.0
+    },
+    {
+      "scenario": "02_high_altitude_burst_1200m",
+      "feature_set": "No_Env_Sensors",
+      "mae_m": 273.22,
+      "mae_deg": 0.001806,
+      "r2": -1.0
+    },
+    {
+      "scenario": "02_high_altitude_burst_1200m",
+      "feature_set": "GPS_Only",
+      "mae_m": 256.57,
+      "mae_deg": 0.001695,
+      "r2": -1.0
+    },
+    {
+      "scenario": "03_severe_wind_shear_drift",
+      "feature_set": "Full_Suite",
+      "mae_m": 461.81,
+      "mae_deg": 0.002666,
+      "r2": -1.0
+    },
+    {
+      "scenario": "03_severe_wind_shear_drift",
+      "feature_set": "No_IMU",
+      "mae_m": 472.45,
+      "mae_deg": 0.002749,
+      "r2": -1.0
+    },
+    {
+      "scenario": "03_severe_wind_shear_drift",
+      "feature_set": "No_Env_Sensors",
+      "mae_m": 423.12,
+      "mae_deg": 0.002281,
+      "r2": -0.7778
+    },
+    {
+      "scenario": "03_severe_wind_shear_drift",
+      "feature_set": "GPS_Only",
+      "mae_m": 411.9,
+      "mae_deg": 0.002218,
+      "r2": -0.6897
+    },
+    {
+      "scenario": "04_apogee_ejection_shock_tumble",
+      "feature_set": "Full_Suite",
+      "mae_m": 67.17,
+      "mae_deg": 0.000445,
+      "r2": -1.0
+    },
+    {
+      "scenario": "04_apogee_ejection_shock_tumble",
+      "feature_set": "No_IMU",
+      "mae_m": 65.36,
+      "mae_deg": 0.000433,
+      "r2": -1.0
+    },
+    {
+      "scenario": "04_apogee_ejection_shock_tumble",
+      "feature_set": "No_Env_Sensors",
+      "mae_m": 66.56,
+      "mae_deg": 0.000441,
+      "r2": -1.0
+    },
+    {
+      "scenario": "04_apogee_ejection_shock_tumble",
+      "feature_set": "GPS_Only",
+      "mae_m": 64.58,
+      "mae_deg": 0.000428,
+      "r2": -1.0
+    },
+    {
+      "scenario": "05_parachute_pendulum_resonance",
+      "feature_set": "Full_Suite",
+      "mae_m": 2.31,
+      "mae_deg": 1.5e-05,
+      "r2": -1.0
+    },
+    {
+      "scenario": "05_parachute_pendulum_resonance",
+      "feature_set": "No_IMU",
+      "mae_m": 1.24,
+      "mae_deg": 8e-06,
+      "r2": -1.0
+    },
+    {
+      "scenario": "05_parachute_pendulum_resonance",
+      "feature_set": "No_Env_Sensors",
+      "mae_m": 2.42,
+      "mae_deg": 1.6e-05,
+      "r2": -1.0
+    },
+    {
+      "scenario": "05_parachute_pendulum_resonance",
+      "feature_set": "GPS_Only",
+      "mae_m": 0.37,
+      "mae_deg": 2e-06,
+      "r2": -1.0
+    },
+    {
+      "scenario": "06_delayed_chute_deployment",
+      "feature_set": "Full_Suite",
+      "mae_m": 40.6,
+      "mae_deg": 0.000269,
+      "r2": -1.0
+    },
+    {
+      "scenario": "06_delayed_chute_deployment",
+      "feature_set": "No_IMU",
+      "mae_m": 38.97,
+      "mae_deg": 0.000258,
+      "r2": -1.0
+    },
+    {
+      "scenario": "06_delayed_chute_deployment",
+      "feature_set": "No_Env_Sensors",
+      "mae_m": 40.73,
+      "mae_deg": 0.00027,
+      "r2": -1.0
+    },
+    {
+      "scenario": "06_delayed_chute_deployment",
+      "feature_set": "GPS_Only",
+      "mae_m": 38.29,
+      "mae_deg": 0.000254,
+      "r2": -1.0
+    },
+    {
+      "scenario": "07_thermal_inversion_sounding",
+      "feature_set": "Full_Suite",
+      "mae_m": 89.08,
+      "mae_deg": 0.00059,
+      "r2": -1.0
+    },
+    {
+      "scenario": "07_thermal_inversion_sounding",
+      "feature_set": "No_IMU",
+      "mae_m": 88.03,
+      "mae_deg": 0.000583,
+      "r2": -1.0
+    },
+    {
+      "scenario": "07_thermal_inversion_sounding",
+      "feature_set": "No_Env_Sensors",
+      "mae_m": 83.96,
+      "mae_deg": 0.000556,
+      "r2": -1.0
+    },
+    {
+      "scenario": "07_thermal_inversion_sounding",
+      "feature_set": "GPS_Only",
+      "mae_m": 82.18,
+      "mae_deg": 0.000545,
+      "r2": -1.0
+    },
+    {
+      "scenario": "08_sensor_glitch_gps_recovery",
+      "feature_set": "Full_Suite",
+      "mae_m": 120581.36,
+      "mae_deg": 0.705694,
+      "r2": -1.0
+    },
+    {
+      "scenario": "08_sensor_glitch_gps_recovery",
+      "feature_set": "No_IMU",
+      "mae_m": 218307.21,
+      "mae_deg": 1.283303,
+      "r2": -1.0
+    },
+    {
+      "scenario": "08_sensor_glitch_gps_recovery",
+      "feature_set": "No_Env_Sensors",
+      "mae_m": 158088.99,
+      "mae_deg": 0.925269,
+      "r2": -1.0
+    },
+    {
+      "scenario": "08_sensor_glitch_gps_recovery",
+      "feature_set": "GPS_Only",
+      "mae_m": 395884.78,
+      "mae_deg": 2.323401,
+      "r2": -1.0
+    },
+    {
+      "scenario": "09_low_battery_voltage_sag",
+      "feature_set": "Full_Suite",
+      "mae_m": 43.89,
+      "mae_deg": 0.000291,
+      "r2": -1.0
+    },
+    {
+      "scenario": "09_low_battery_voltage_sag",
+      "feature_set": "No_IMU",
+      "mae_m": 42.42,
+      "mae_deg": 0.000281,
+      "r2": -1.0
+    },
+    {
+      "scenario": "09_low_battery_voltage_sag",
+      "feature_set": "No_Env_Sensors",
+      "mae_m": 44.33,
+      "mae_deg": 0.000294,
+      "r2": -1.0
+    },
+    {
+      "scenario": "09_low_battery_voltage_sag",
+      "feature_set": "GPS_Only",
+      "mae_m": 41.73,
+      "mae_deg": 0.000277,
+      "r2": -1.0
+    },
+    {
+      "scenario": "10_ground_pad_static_test",
+      "feature_set": "Full_Suite",
+      "mae_m": 0.0,
+      "mae_deg": 0.0,
+      "r2": -0.1806
+    },
+    {
+      "scenario": "10_ground_pad_static_test",
+      "feature_set": "No_IMU",
+      "mae_m": 0.0,
+      "mae_deg": 0.0,
+      "r2": -0.1806
+    },
+    {
+      "scenario": "10_ground_pad_static_test",
+      "feature_set": "No_Env_Sensors",
+      "mae_m": 0.0,
+      "mae_deg": 0.0,
+      "r2": -0.029
+    },
+    {
+      "scenario": "10_ground_pad_static_test",
+      "feature_set": "GPS_Only",
+      "mae_m": 0.0,
+      "mae_deg": 0.0,
+      "r2": -0.1806
+    }
+  ],
+  "module_impact": {
+    "Full_Suite_mean_m": 12186.44,
+    "No_IMU_mean_m": 21961.48,
+    "No_IMU_degradation_pct": 80.2,
+    "No_Env_Sensors_mean_m": 15921.43,
+    "No_Env_Sensors_degradation_pct": 30.6,
+    "GPS_Only_mean_m": 39695.22,
+    "GPS_Only_degradation_pct": 225.7
+  }
+}
